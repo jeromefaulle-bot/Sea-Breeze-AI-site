@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sea Breeze AI — Pilot</title><style>body{font-family:system-ui,sans-serif;margin:0;color:#123;background:linear-gradient(180deg,#dff3fb,#fff 55%)}main{max-width:720px;margin:auto;padding:40px 24px}section{background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 32px #1232}label{display:block;margin:14px 0 4px;font-weight:600}input,select,textarea{width:100%;padding:11px;border:1px solid #bcd;border-radius:10px;font-size:16px;box-sizing:border-box}button{background:#0a6;color:#fff;border:0;padding:14px 22px;border-radius:999px;font-weight:700;font-size:16px;margin-top:18px}.small{color:#567;font-size:14px}</style></head>
+<body><main><p><a href="/">← Sea Breeze AI</a> · <a href="/demo.html">Live demo</a></p>
+<section><h1>January pilot</h1><p>Guesthouses, guides and local services in Batumi. Tell us about your place — we build a demo with your rooms, prices and languages. Owner approves every booking. No commission on direct bookings.</p>
+<form id="f">
+<label>Business name<input name="business" required></label>
+<label>Type<select name="type"><option>Guesthouse / small hotel</option><option>Guide / excursions</option><option>Restaurant / local service</option><option>Other</option></select></label>
+<label>Rooms / group size<input name="size" placeholder="e.g. 8 rooms"></label>
+<label>Languages your guests use<input name="languages" placeholder="EN / RU / GE / other"></label>
+<label>Current booking channel<input name="channel" placeholder="Booking.com / WhatsApp / phone / walk-in"></label>
+<label>Your name<input name="name" required></label>
+<label>WhatsApp or email<input name="contact" required></label>
+<label>Anything else<textarea name="notes" rows="3"></textarea></label>
+<button type="submit">Send pilot request</button>
+<p class="small">Opens your email app addressed to Sea Breeze AI. No passwords, no payment details — never send those.</p>
+</form></section></main>
+<script>
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();
+var d=new FormData(e.target),lines=[];
+d.forEach(function(v,k){lines.push(k+': '+v)});
+location.href='mailto:jeromefaulle@gmail.com?subject='+encodeURIComponent('Sea Breeze AI pilot — '+d.get('business'))+'&body='+encodeURIComponent(lines.join('\n'));});
+</script></body></html>

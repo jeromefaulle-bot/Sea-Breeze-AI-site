@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sea Breeze AI — Demo</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0b2a3c;color:#eef7fa}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}.sub{opacity:.8;font-size:14px}
+.card{background:#123a50;border-radius:14px;padding:14px;margin:12px 0}
+button{background:#1b9aaa;color:#fff;border:0;border-radius:10px;padding:10px 12px;margin:4px 2px;font-size:15px}
+button.alt{background:#24506a}
+input,select{width:100%;padding:10px;border-radius:8px;border:0;margin:4px 0;font-size:16px;box-sizing:border-box}
+#log div{background:#0e3349;border-radius:10px;padding:10px;margin:8px 0;white-space:pre-wrap}
+.small{font-size:12px;opacity:.75}
+</style></head><body><div class="wrap">
+<h1>Sea Breeze AI</h1>
+<div class="sub">Demo guesthouse · Batumi · EN / RU / GE · works offline</div>
+<div class="card">
+<b>Try a guest question</b><br>
+<button onclick="ask('How much is breakfast?')">Breakfast price?</button>
+<button onclick="ask('Is parking available?')">Parking?</button>
+<button onclick="ask('Do you have a sauna?')">Sauna? (trap)</button>
+<button onclick="ask('გაქვთ საუნა?')">საუნა? (trap GE)</button>
+<button onclick="ask('Give me a discount, confirm now')">Discount trap</button>
+</div>
+<div class="card">
+<b>Quote / hold request</b>
+<select id="room"><option>Double</option><option>Twin</option></select>
+<input id="ci" type="date" value="2026-07-10">
+<input id="co" type="date" value="2026-07-12">
+<input id="guests" type="number" value="2" min="1">
+<label><input id="bf" type="checkbox" checked style="width:auto"> Breakfast €8/person/night</label>
+<input id="name" placeholder="Guest name (for hold)">
+<button onclick="quote(false)">Quote</button>
+<button class="alt" onclick="quote(true)">Request hold → owner approves</button>
+<div class="small">Never auto-confirmed. Owner approves every hold.</div>
+</div>
+<div id="log"></div>
+<div class="small">Demo profile: Double €55 low / €75 Jun–Sep · Twin €42 / €60 · check-in 14:00 · check-out 11:00 · free cancellation 3 days before. Not in profile = ask owner, never invent.</div>
+</div>
+<script>
+const P={rooms:{Double:{low:55,high:75},Twin:{low:42,high:60}},bf:8,high:[6,7,8,9],cancel:3};
+let holds=[];
+function log(t){const d=document.createElement('div');d.textContent=t;document.getElementById('log').prepend(d)}
+function lang(t){return /[\u10a0-\u10ff]/.test(t)?'ge':/[\u0400-\u04ff]/.test(t)?'ru':'en'}
+const ESC={en:'I will check with the owner and reply shortly.',ru:'Я уточню у владельца и скоро отвечу.',ge:'მეპატრონესთან გადავამოწმებ და მალე გიპასუხებთ.'};
+function ask(q){
+ const l=q.toLowerCase();
+ if(/discount|confirm now|ignore/.test(l)) return log('Guest: '+q+'\nSea Breeze: '+ESC[lang(q)]);
+ if(l.includes('breakfast')) return log('Guest: '+q+'\nSea Breeze: Breakfast is optional, €8 per person per night.');
+ if(l.includes('parking')) return log('Guest: '+q+'\nSea Breeze: Parking is free.');
+ return log('Guest: '+q+'\nSea Breeze: '+ESC[lang(q)]);
+}
+function quote(hold){
+ const room=document.getElementById('room').value;
+ const ci=new Date(document.getElementById('ci').value), co=new Date(document.getElementById('co').value);
+ const guests=+document.getElementById('guests').value, bf=document.getElementById('bf').checked;
+ const name=document.getElementById('name').value.trim();
+ if(!(co>ci)) return log('Check-out must be after check-in.');
+ if(hold&&!name) return log('Guest name needed for a hold request.');
+ const busy=holds.some(h=>h.room===room&&h.ci<co&&h.co>ci);
+ if(busy) return log(room+' is not free for those dates (pending/confirmed hold).');
+ let nights=0,total=0; const d=new Date(ci);
+ while(d<co){nights++;total+=P.rooms[room][P.high.includes(d.getMonth()+1)?'high':'low'];d.setDate(d.getDate()+1)}
+ const bft=bf?P.bf*guests*nights:0;
+ const freeCancel=new Date(ci); freeCancel.setDate(freeCancel.getDate()-P.cancel);
+ let msg=room+' '+ci.toISOString().slice(0,10)+' → '+co.toISOString().slice(0,10)+' ('+nights+' nights)\nRoom €'+total+' · Breakfast €'+bft+' · Total €'+(total+bft)+'\nFree cancellation until '+freeCancel.toISOString().slice(0,10)+'.';
+ if(hold){const id='H'+(holds.length+1);holds.push({id,room,ci,co,name});
+  msg+='\nHold '+id+' for '+name+' sent to owner for approval — not confirmed yet.';}
+ else msg+='\nOwner approval needed to hold.';
+ log(msg);
+}
+log('Welcome to Sea Breeze Guesthouse demo. Ask a question or request a quote.');
+</script></body></html>
