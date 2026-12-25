@@ -19,4 +19,7 @@ document.getElementById('f').addEventListener('submit',function(e){e.preventDefa
 var d=new FormData(e.target),lines=[];
 d.forEach(function(v,k){lines.push(k+': '+v)});
 location.href='mailto:jeromefaulle@gmail.com?subject='+encodeURIComponent('Sea Breeze AI pilot — '+d.get('business'))+'&body='+encodeURIComponent(lines.join('\n'));});
-</script></body></html>
+</script><footer style="margin-top:36px;padding:18px;text-align:center;font-family:system-ui,sans-serif;font-size:14px;opacity:.9">
+<a href="/">Sea Breeze AI</a> · <a href="/demo.html">Demo</a> · <a href="/pilot.html">Pilot</a> · <a href="/palfrey.html">🐴 Palfrey chess</a> · <a href="https://www.facebook.com/profile.php?id=61597545134074">Facebook</a> · <a href="https://www.instagram.com/seabreezeai.ge/">Instagram</a>
+</footer>
+</body></html>
