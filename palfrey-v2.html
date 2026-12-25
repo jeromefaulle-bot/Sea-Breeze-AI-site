@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Palfrey — gentle AI chess companion. Your mood, your talk, no shame."><link rel="icon" href="palfrey-logo.png"><link rel="canonical" href="https://seabreezeai.ge/palfrey-v2.html"><meta property="og:title" content="Palfrey — chess at your pace"><meta property="og:description" content="Your mood. Your talk. No shame."><meta property="og:image" content="https://seabreezeai.ge/palfrey-moneyshot.jpg"><meta name="twitter:card" content="summary_large_image">
-<title>Palfrey v3.5.1</title>
+<title>Palfrey v3.5.2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d1517;color:#e8f0ee}
 body[data-skin="wood"]{background:#241a12;color:#f3e7d3}
@@ -81,7 +81,7 @@ main>section:first-child{max-height:calc(100vh - 105px);overflow-y:auto;padding-
 #board{width:min(100%,calc(100vh - 340px))}
 button.act{padding:8px 11px}
 @media(max-width:760px){main>section:first-child{max-height:none;overflow:visible}#board{width:min(100vw - 12px,52vh)}}
-/* three-column layout v3.5.1 */
+/* three-column layout v3.5.2 */
 main{grid-template-columns:190px minmax(430px,calc(100vh - 145px)) minmax(320px,390px);gap:14px;padding:8px 14px;justify-content:center}
 #actions{display:flex;flex-direction:column;gap:7px;max-height:calc(100vh - 115px);overflow-y:auto;padding-right:4px}
 #actions button.act{width:100%;margin:0;padding:11px 10px;text-align:left;font-size:15px}
@@ -91,7 +91,7 @@ main>section:last-child{max-height:calc(100vh - 115px)}
 @media(max-width:1100px){main{grid-template-columns:160px minmax(380px,1fr) 320px}}
 @media(max-width:760px){main{display:flex;flex-direction:column}#boardCol{order:1;max-height:none;overflow:visible}#actions{order:2;flex-direction:row;flex-wrap:wrap;max-height:none;overflow:visible}#actions button.act{width:auto;flex:1 1 42%}main>section:last-child{order:3;max-height:none}#board{width:min(100vw - 12px,54vh)}}
 </style></head><body data-skin="cyber">
-<header><h1>♞ Palfrey <small>v3.5.1 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
+<header><h1>♞ Palfrey <small>v3.5.2 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
 <p><strong>Your mood, your session</strong> — just talk, gentle, teach me, or real fight. <strong>Your talk, your rules</strong> — hints only when you ask, undo anytime, no shame, no streaks. Palfrey — chess at your pace, with an AI buddy that never pushes you.</p></header>
 <main>
 <nav id="actions" aria-label="Game actions"><button class="act" id="new">New game</button><button class="act" id="undo">Undo</button>
@@ -403,7 +403,7 @@ function uciToSan(fen,uci){
 function skillForElo(elo){return Math.max(0,Math.min(20,Math.round((elo-600)/75)));}
 
 
-/* ---------- Palfrey v3.5.1: languages, openings, mistake memory ---------- */
+/* ---------- Palfrey v3.5.2: languages, openings, mistake memory ---------- */
 const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German',ka:'Georgian'};
 const T={
  en:{hello:'Hello, I am Palfrey, your knight — an AI companion, not a human. Play, learn, or just talk; I will never push you. Hints only when you ask.',
@@ -579,6 +579,16 @@ const GLYPH={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'�
 let game=new Chess(), reviewLog=[], selected=null, busy=false, lastPacket=null, gameEpoch=0, finished=false, eloAdjusted=false, replay=null, pendingPromo=null;
 function resetState(){gameEpoch++;selected=null;busy=false;puzzle=null;trainer=null;replay=null;pendingPromo=null;reviewLog=[];lastPacket=null;finished=false;eloAdjusted=false;try{localStorage.removeItem("kc-resume")}catch(e){}}
 const $=id=>document.getElementById(id);
+
+const MSG={
+en:{solved:m=>`Solved: ${m}. Beautiful. Puzzle button for another, New game for a full game.`,puzzle:t=>`Puzzle: ${t}. White to move. Take your time, hint button helps, no shame.`,notThat:t=>`Not that one, friend. Look again — ${t}.`,trainer:(n,i,m)=>`Opening trainer: ${n}. ${i} Find ${m} when ready — hint reveals it, no shame.`,notLine:m=>`Not the line move, friend. We look for ${m}. No shame, try again.`,yesReply:m=>`Yes. I reply ${m}.`,reviewEmpty:'No moves yet to review, friend. Play a little, then ask me.',noHard:'No hard moment with a saved position yet, friend.',exported:'Your data exported as palfrey-my-data.json. It was only on this device.',deleted:'Deleted. Palfrey forgot your settings and mistake patterns on this device. Fresh start, no shame.',feedback:'Feedback draft opened in your mail app. Nothing sent until you press send. Thank you, friend.',drawn:'Drawn. A fair ending, friend.',hintLine:m=>`Since you ask: line move is ${m}.`,hintStart:m=>`Since you ask: start from ${m}.`,hintConsider:m=>`Since you ask: consider ${m}. First is my favourite, but your move, your game.`,illegal:'That move is not legal here, friend. Board unchanged.',newGame:'New game, your move. Mood and talk level are yours to change any time.',takenBack:'Taken back, no questions asked.',noTrainer:'No trainer move yet, friend.',puzzleStay:'Puzzle position stays, friend. Hint helps, or Puzzle for another.',startWhite:'I start as White, friend. Undo opens after your first move.',nothingBack:'Nothing to take back yet, friend.',notYet:'Not yet, friend — you are winning. Play on gently.',drawAgreed:'Draw agreed. A fair ending, friend.',rematch:'Rematch, sides swapped. Your move, friend.',stop:'We stop here then. Thank you for the game — no score kept against you.',testing:'Testing baby Qwen voice…',moodSet:m=>`Mood set: ${m}. I adapt, never push.`},
+fr:{solved:m=>`Résolu : ${m}. Magnifique. Bouton Problème pour un autre, Nouvelle partie pour une partie complète.`,puzzle:t=>`Problème : ${t}. Aux blancs de jouer. Prends ton temps, le bouton Indice aide, sans honte.`,notThat:t=>`Pas celui-là, ami. Regarde encore — ${t}.`,trainer:(n,i,m)=>`Entraîneur d’ouvertures : ${n}. ${i} Trouve ${m} quand tu es prêt — l’indice le révèle, sans honte.`,notLine:m=>`Ce n’est pas le coup de la ligne, ami. On cherche ${m}. Sans honte, réessaie.`,yesReply:m=>`Oui. Je réponds ${m}.`,reviewEmpty:'Pas encore de coups à revoir, ami. Joue un peu, puis demande-moi.',noHard:'Pas encore de moment difficile avec position sauvegardée, ami.',exported:'Tes données sont exportées dans palfrey-my-data.json. Elles étaient seulement sur cet appareil.',deleted:'Supprimé. Palfrey a oublié tes réglages et tes habitudes d’erreurs sur cet appareil. Nouveau départ, sans honte.',feedback:'Brouillon d’avis ouvert dans ton application mail. Rien n’est envoyé avant que tu appuies sur envoyer. Merci, ami.',drawn:'Partie nulle. Une fin juste, ami.',hintLine:m=>`Puisque tu demandes : le coup de la ligne est ${m}.`,hintStart:m=>`Puisque tu demandes : pars de ${m}.`,hintConsider:m=>`Puisque tu demandes : envisage ${m}. Le premier est mon préféré, mais ton coup, ta partie.`,illegal:'Ce coup n’est pas légal ici, ami. Échiquier inchangé.',newGame:'Nouvelle partie, à toi de jouer. Humeur et quantité de discussion sont à toi, modifiables à tout moment.',takenBack:'Coup repris, sans questions.',noTrainer:'Pas encore de coup d’entraînement, ami.',puzzleStay:'La position du problème reste, ami. L’indice aide, ou Problème pour un autre.',startWhite:'Je commence avec les blancs, ami. Annuler s’ouvre après ton premier coup.',nothingBack:'Rien à reprendre pour l’instant, ami.',notYet:'Pas encore, ami — tu es en train de gagner. Continue doucement.',drawAgreed:'Nulle acceptée. Une fin juste, ami.',rematch:'Revanche, côtés inversés. À toi de jouer, ami.',stop:'On s’arrête ici alors. Merci pour la partie — aucun score gardé contre toi.',testing:'Test de la voix bébé Qwen…',moodSet:m=>`Humeur réglée : ${m}. Je m’adapte, je ne pousse jamais.`},
+ru:{solved:m=>`Решено: ${m}. Красиво. Кнопка «Задача» — ещё одна, «Новая партия» — полная партия.`,puzzle:t=>`Задача: ${t}. Ход белых. Не спеши, кнопка подсказки поможет, без стыда.`,notThat:t=>`Не этот, друг. Посмотри ещё — ${t}.`,trainer:(n,i,m)=>`Тренер дебютов: ${n}. ${i} Найди ${m}, когда будешь готов — подсказка покажет, без стыда.`,notLine:m=>`Не ход линии, друг. Мы ищем ${m}. Без стыда, попробуй ещё.`,yesReply:m=>`Да. Я отвечаю ${m}.`,reviewEmpty:'Пока нет ходов для обзора, друг. Поиграй немного, потом спроси меня.',noHard:'Пока нет трудного момента с сохранённой позицией, друг.',exported:'Твои данные экспортированы в palfrey-my-data.json. Они были только на этом устройстве.',deleted:'Удалено. Palfrey забыл твои настройки и шаблоны ошибок на этом устройстве. Новый старт, без стыда.',feedback:'Черновик отзыва открыт в твоей почте. Ничего не отправится, пока ты не нажмёшь отправить. Спасибо, друг.',drawn:'Ничья. Справедливый финал, друг.',hintLine:m=>`Раз ты спрашиваешь: ход линии — ${m}.`,hintStart:m=>`Раз ты спрашиваешь: начни с ${m}.`,hintConsider:m=>`Раз ты спрашиваешь: рассмотри ${m}. Первый — мой любимый, но твой ход, твоя партия.`,illegal:'Этот ход здесь невозможен, друг. Доска без изменений.',newGame:'Новая партия, твой ход. Настроение и количество разговора — твои, меняй в любой момент.',takenBack:'Отменено, без вопросов.',noTrainer:'Пока нет хода тренера, друг.',puzzleStay:'Позиция задачи остаётся, друг. Подсказка поможет, или «Задача» — другая.',startWhite:'Я начинаю белыми, друг. Отмена откроется после твоего первого хода.',nothingBack:'Пока нечего отменять, друг.',notYet:'Пока нет, друг — ты выигрываешь. Продолжай спокойно.',drawAgreed:'Ничья согласована. Справедливый финал, друг.',rematch:'Реванш, стороны поменялись. Твой ход, друг.',stop:'Остановимся здесь. Спасибо за партию — никакого счёта против тебя.',testing:'Проверяю голос baby Qwen…',moodSet:m=>`Настроение: ${m}. Я подстраиваюсь, никогда не давлю.`},
+es:{solved:m=>`Resuelto: ${m}. Precioso. Botón Problema para otro, Nueva partida para una partida completa.`,puzzle:t=>`Problema: ${t}. Juegan las blancas. Tómate tu tiempo, el botón de pista ayuda, sin vergüenza.`,notThat:t=>`Ese no, amigo. Mira otra vez — ${t}.`,trainer:(n,i,m)=>`Entrenador de aperturas: ${n}. ${i} Encuentra ${m} cuando estés listo — la pista lo revela, sin vergüenza.`,notLine:m=>`No es la jugada de la línea, amigo. Buscamos ${m}. Sin vergüenza, inténtalo otra vez.`,yesReply:m=>`Sí. Respondo ${m}.`,reviewEmpty:'Aún no hay jugadas que revisar, amigo. Juega un poco y luego pregúntame.',noHard:'Aún no hay un momento difícil con posición guardada, amigo.',exported:'Tus datos se exportaron como palfrey-my-data.json. Solo estaban en este dispositivo.',deleted:'Borrado. Palfrey olvidó tus ajustes y patrones de errores en este dispositivo. Nuevo comienzo, sin vergüenza.',feedback:'Borrador de opinión abierto en tu correo. Nada se envía hasta que pulses enviar. Gracias, amigo.',drawn:'Tablas. Un final justo, amigo.',hintLine:m=>`Ya que preguntas: la jugada de la línea es ${m}.`,hintStart:m=>`Ya que preguntas: empieza desde ${m}.`,hintConsider:m=>`Ya que preguntas: considera ${m}. La primera es mi favorita, pero tu jugada, tu partida.`,illegal:'Esa jugada no es legal aquí, amigo. Tablero sin cambios.',newGame:'Nueva partida, tu turno. El ánimo y la cantidad de charla son tuyos, cámbialos cuando quieras.',takenBack:'Retirada, sin preguntas.',noTrainer:'Aún no hay jugada de entrenamiento, amigo.',puzzleStay:'La posición del problema se queda, amigo. La pista ayuda, o Problema para otro.',startWhite:'Empiezo con blancas, amigo. Deshacer se abre tras tu primera jugada.',nothingBack:'Aún nada que retirar, amigo.',notYet:'Todavía no, amigo — vas ganando. Sigue con calma.',drawAgreed:'Tablas acordadas. Un final justo, amigo.',rematch:'Revancha, lados cambiados. Tu turno, amigo.',stop:'Paramos aquí entonces. Gracias por la partida — ningún marcador contra ti.',testing:'Probando la voz baby Qwen…',moodSet:m=>`Ánimo ajustado: ${m}. Me adapto, nunca empujo.`},
+de:{solved:m=>`Gelöst: ${m}. Wunderschön. Problem-Knopf für ein weiteres, Neues Spiel für eine ganze Partie.`,puzzle:t=>`Problem: ${t}. Weiß zieht. Nimm dir Zeit, der Hinweis-Knopf hilft, ohne Scham.`,notThat:t=>`Nicht der, Freund. Schau noch einmal — ${t}.`,trainer:(n,i,m)=>`Eröffnungstrainer: ${n}. ${i} Finde ${m}, wenn du bereit bist — der Hinweis zeigt ihn, ohne Scham.`,notLine:m=>`Nicht der Linienzug, Freund. Wir suchen ${m}. Ohne Scham, versuch es noch einmal.`,yesReply:m=>`Ja. Ich antworte ${m}.`,reviewEmpty:'Noch keine Züge zum Rückblick, Freund. Spiel ein wenig, dann frag mich.',noHard:'Noch kein schwerer Moment mit gespeicherter Stellung, Freund.',exported:'Deine Daten wurden als palfrey-my-data.json exportiert. Sie waren nur auf diesem Gerät.',deleted:'Gelöscht. Palfrey hat deine Einstellungen und Fehlermuster auf diesem Gerät vergessen. Neuer Anfang, ohne Scham.',feedback:'Feedback-Entwurf in deiner Mail-App geöffnet. Nichts wird gesendet, bis du Senden drückst. Danke, Freund.',drawn:'Remis. Ein faires Ende, Freund.',hintLine:m=>`Da du fragst: Der Linienzug ist ${m}.`,hintStart:m=>`Da du fragst: Beginne von ${m}.`,hintConsider:m=>`Da du fragst: Erwäge ${m}. Der erste ist mein Favorit, aber dein Zug, dein Spiel.`,illegal:'Dieser Zug ist hier nicht legal, Freund. Brett unverändert.',newGame:'Neues Spiel, dein Zug. Stimmung und Gesprächsmenge gehören dir, jederzeit änderbar.',takenBack:'Zurückgenommen, ohne Fragen.',noTrainer:'Noch kein Trainerzug, Freund.',puzzleStay:'Die Problemstellung bleibt, Freund. Hinweis hilft, oder Problem für ein anderes.',startWhite:'Ich beginne mit Weiß, Freund. Rückgängig öffnet nach deinem ersten Zug.',nothingBack:'Noch nichts zurückzunehmen, Freund.',notYet:'Noch nicht, Freund — du gewinnst. Spiel sanft weiter.',drawAgreed:'Remis vereinbart. Ein faires Ende, Freund.',rematch:'Revanche, Seiten getauscht. Dein Zug, Freund.',stop:'Wir hören hier auf. Danke für die Partie — keine Punktzahl gegen dich.',testing:'Teste baby Qwen Stimme…',moodSet:m=>`Stimmung eingestellt: ${m}. Ich passe mich an, dränge nie.`},
+ka:{solved:m=>`ამოხსნილია: ${m}. მშვენიერია. ღილაკი „ამოცანა“ — კიდევ ერთი, „ახალი თამაში“ — სრული პარტია.`,puzzle:t=>`ამოცანა: ${t}. თეთრების სვლაა. დრო აიღე, მინიშნების ღილაკი დაგეხმარება, სირცხვილის გარეშე.`,notThat:t=>`ეს არა, მეგობარო. კიდევ ნახე — ${t}.`,trainer:(n,i,m)=>`დებიუტის მწვრთნელი: ${n}. ${i} იპოვე ${m}, როცა მზად იქნები — მინიშნება გაჩვენებს, სირცხვილის გარეშე.`,notLine:m=>`ეს ხაზის სვლა არ არის, მეგობარო. ვეძებთ ${m}-ს. სირცხვილის გარეშე, კიდევ სცადე.`,yesReply:m=>`დიახ. ვპასუხობ ${m}.`,reviewEmpty:'ჯერ არ არის სვლები განსახილველად, მეგობარო. ცოტა ითამაშე, მერე მკითხე.',noHard:'ჯერ არ არის რთული მომენტი შენახული პოზიციით, მეგობარო.',exported:'შენი მონაცემები ექსპორტირებულია როგორც palfrey-my-data.json. ისინი მხოლოდ ამ მოწყობილობაზე იყო.',deleted:'წაშლილია. Palfrey-მ დაივიწყა შენი პარამეტრები და შეცდომების ნიმუშები ამ მოწყობილობაზე. ახალი დასაწყისი, სირცხვილის გარეშე.',feedback:'გამოხმაურების მონახაზი გაიხსნა შენს ფოსტაში. არაფერი იგზავნება, სანამ გაგზავნას არ დააჭერ. მადლობა, მეგობარო.',drawn:'ფრე. სამართლიანი დასასრული, მეგობარო.',hintLine:m=>`რადგან კითხულობ: ხაზის სვლაა ${m}.`,hintStart:m=>`რადგან კითხულობ: დაიწყე ${m}-დან.`,hintConsider:m=>`რადგან კითხულობ: განიხილე ${m}. პირველი ჩემი საყვარელია, მაგრამ შენი სვლა, შენი თამაში.`,illegal:'ეს სვლა აქ ლეგალური არ არის, მეგობარო. დაფა უცვლელია.',newGame:'ახალი თამაში, შენი სვლაა. განწყობა და საუბრის რაოდენობა შენია, შეცვალე ნებისმიერ დროს.',takenBack:'დაბრუნებულია, კითხვების გარეშე.',noTrainer:'ჯერ არ არის მწვრთნელის სვლა, მეგობარო.',puzzleStay:'ამოცანის პოზიცია რჩება, მეგობარო. მინიშნება დაგეხმარება, ან „ამოცანა“ — სხვა.',startWhite:'მე თეთრებით ვიწყებ, მეგობარო. გაუქმება გაიხსნება შენი პირველი სვლის შემდეგ.',nothingBack:'ჯერ არაფერია დასაბრუნებელი, მეგობარო.',notYet:'ჯერ არა, მეგობარო — შენ იგებ. მშვიდად განაგრძე.',drawAgreed:'ფრე შეთანხმებულია. სამართლიანი დასასრული, მეგობარო.',rematch:'რევანში, მხარეები შეიცვალა. შენი სვლაა, მეგობარო.',stop:'აქ გავჩერდეთ მაშინ. მადლობა პარტიისთვის — ქულა შენს წინააღმდეგ არ ინახება.',testing:'ვამოწმებ baby Qwen ხმას…',moodSet:m=>`განწყობა დაყენებულია: ${m}. მე ვერგები, არასდროს ვაწვები.`}};
+function msg(k,...a){const d=MSG[settings().lang]||MSG.en;const v=d[k]||MSG.en[k];return typeof v==='function'?v(...a):v;}
+
 function settings(){return{mood:$('mood').value,level:$('level').value,talk:$('talk').value,elo:+$('elo').value,skin:$('skin').value,side:($('side')?$('side').value:'w'),lang:($('lang')?$('lang').value:'en')};}
 
 const UI_T={
@@ -670,17 +680,17 @@ async function tap(sq){
   if(trainer&&selected){
     const probe=new Chess(game.fen());const mv=probe.move({from:selected,to:sq,promotion:'q'});
     const want=trainer.line.moves[trainer.step];
-    if(!mv||mv.san!==want){selected=null;render();say('Not the line move, friend. We look for '+want+' here. Try again, no shame.');return;}
+    if(!mv||mv.san!==want){selected=null;render();say(msg('notLine',want+' here. Try again, no shame.'));return;}
     game.move(mv);selected=null;reviewLog.push({move:want,quality:'good',best:want,concepts:[],opening:trainer.line.name});trainer.step++;
     if(trainer.step>=trainer.line.moves.length){const n=trainer.line.name;trainer=null;render();say(n+' line complete. Beautiful. Opening trainer for next line, New game to play it live.');return;}
     const reply=game.move(trainer.line.moves[trainer.step]);trainer.step++;render();
-    say('Yes. I reply '+reply.san+'. Your move.');return;
+    say(msg('yesReply',reply.san+'. Your move.'));return;
   }
   if(puzzle&&selected){
     const uci=selected+sq;
-    if(uci!==puzzle.sol){selected=null;render();say('Not that one, friend. Look again — '+puzzle.theme+'.');return;}
+    if(uci!==puzzle.sol){selected=null;render();say(msg('notThat',puzzle.theme+'.'));return;}
     const mv=game.move({from:selected,to:sq,promotion:'q'});selected=null;reviewLog.push({move:mv.san,quality:'excellent',best:mv.san,concepts:[],opening:null});puzzle=null;render();
-    say('Solved: '+mv.san+'. Beautiful. Puzzle button for another, New game for a full game.');return;
+    say(msg('solved',mv.san));return;
   }
   if(busy||game.turn()!==playerColor||game.game_over())return;
   if(selected){
@@ -798,7 +808,7 @@ let puzzle=null,puzzleIdx=0;
 function startPuzzle(){trackPalfrey("puzzle");
   gameEpoch++;finished=false;puzzle=PUZZLES[puzzleIdx%PUZZLES.length];puzzleIdx++;trainer=null;
   playerColor='w';game=new Chess(puzzle.fen);selected=null;busy=false;reviewLog=[];render();
-  say('Puzzle: '+puzzle.theme+'. White to move. Take your time, hint button helps, no shame.');
+  say(msg('puzzle',puzzle.theme));
 }
 
 const OPENING_LINES=[
@@ -813,10 +823,10 @@ function startTrainer(){trackPalfrey("trainer");
   gameEpoch++;finished=false;const line=OPENING_LINES[trainerIdx%OPENING_LINES.length];trainerIdx++;
   playerColor=line.side||'w';game=new Chess();trainer={line,step:0};puzzle=null;replay=null;selected=null;reviewLog=[];
   if(playerColor==='b'){game.move(line.moves[0]);trainer.step=1;}
-  render();say(`Opening trainer: ${line.name}. ${line.idea} Find ${line.moves[trainer.step]} when ready — hint reveals it, no shame.`);
+  render();say(msg('trainer',line.name,line.idea,line.moves[trainer.step]));
 }
 function showReview(){
-  if(!reviewLog.length){say('No moves yet to review, friend. Play a little, then ask me.');return;}
+  if(!reviewLog.length){say(msg('reviewEmpty'));return;}
   const c={excellent:0,good:0,okay:0,inaccuracy:0,blunder:0};
   reviewLog.forEach(r=>{if(c[r.quality]!==undefined)c[r.quality]++});
   let out=`Game review: ${reviewLog.length} of your moves — ${c.excellent} excellent, ${c.good} good, ${c.okay} okay, ${c.inaccuracy} inaccuracies, ${c.blunder} blunders. No shame, just a map.`;
@@ -829,7 +839,7 @@ function showReview(){
 }
 function startReplay(){
   const hard=reviewLog.filter(r=>r.fen&&(r.quality==='blunder'||r.quality==='inaccuracy')).sort((a,b)=>(b.loss||0)-(a.loss||0))[0];
-  if(!hard){say('No hard moment with a saved position yet, friend.');return;}
+  if(!hard){say(msg('noHard'));return;}
   gameEpoch++;finished=false;puzzle=null;trainer=null;replay={best:hard.best,move:hard.move};game=new Chess(hard.fen);selected=null;render();
   say(`Replay: you played ${hard.move}. Try a kinder move — hint reveals ${hard.best}.`);
 }
@@ -849,24 +859,24 @@ function exportData(){
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='palfrey-my-data.json';a.click();URL.revokeObjectURL(a.href);
-  say('Your data exported as palfrey-my-data.json. It was only on this device.');
+  say(msg('exported'));
 }
 function deleteData(){
   if(!confirm('Delete all Palfrey data on this device? Settings, mistake memory, review. Game stays on board.'))return;
   const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('kc-'))keys.push(k);}
   keys.forEach(k=>localStorage.removeItem(k));reviewLog=[];
-  say('Deleted. Palfrey forgot your settings and mistake patterns on this device. Fresh start, no shame.');
+  say(msg('deleted'));
 }
 
 function feedback(){
-  const body=encodeURIComponent('Palfrey feedback\nVersion: v3.5.1\nLanguage: '+settings().lang+'\nMood: '+settings().mood+'\nSkin: '+settings().skin+'\n\nWhat I liked:\n\nWhat to fix:\n\nFeature wish:\n');
+  const body=encodeURIComponent('Palfrey feedback\nVersion: v3.5.2\nLanguage: '+settings().lang+'\nMood: '+settings().mood+'\nSkin: '+settings().skin+'\n\nWhat I liked:\n\nWhat to fix:\n\nFeature wish:\n');
   location.href='mailto:jeromefaulle@gmail.com?subject='+encodeURIComponent('Palfrey feedback')+'&body='+body;
-  say('Feedback draft opened in your mail app. Nothing sent until you press send. Thank you, friend.');
+  say(msg('feedback'));
 }
 function finish(packet){
   if(finished)return;trackPalfrey("game-finish");finished=true;busy=false;render();
   if(game.in_checkmate())say(game.turn()===playerColor?'Checkmate — my game this time. Rematch only if you feel like it.':'Checkmate, you win. Beautifully done.');
-  else say('Drawn. A fair ending, friend.');
+  else say(msg('drawn'));
   let elo=settings().elo;
   if(game.in_checkmate()&&!eloAdjusted){elo+=game.turn()===playerColor?-50:50;eloAdjusted=true;}
   elo=Math.max(600,Math.min(2100,elo));$('elo').value=elo;$('eloVal').textContent=elo;
@@ -885,8 +895,8 @@ async function knightFirst(){
 }
 async function hint(){
   const epoch=gameEpoch;
-  if(trainer){say('Since you ask: line move is '+trainer.line.moves[trainer.step]+'.');return;}
-  if(puzzle){say('Since you ask: start from '+puzzle.sol.slice(0,2)+'. The rest is yours.');return;}
+  if(trainer){say(msg('hintLine',trainer.line.moves[trainer.step]+'.'));return;}
+  if(puzzle){say(msg('hintStart',puzzle.sol.slice(0,2))+'. The rest is yours.');return;}
   if(busy||game.turn()!==playerColor||game.game_over())return;
   busy=true;render();
   let sans=null;
@@ -894,14 +904,14 @@ async function hint(){
     if(epoch!==gameEpoch)return;if(a&&a.lines.length)sans=a.lines.map(l=>uciToSan(game.fen(),l.pv[0]));}
   if(!sans)sans=analyse(game,2).slice(0,3).map(t=>t.move.san);
   busy=false;render();
-  say('Since you ask: consider '+sans.join(', ')+'. First is my favourite, but your move, your game.');
+  say(msg('hintConsider',sans.join(', ')+'. First is my favourite, but your move, your game.'));
 }
 async function chatReply(text){
   const mm=text.trim().match(/^move\s+([a-h][1-8][a-h][1-8][qrbn]?|[A-Za-z0-9+#=x-]+)$/i);
   if(mm&&!busy&&game.turn()===playerColor){let mv=null;const u=mm[1].toLowerCase();
     if(/^[a-h][1-8][a-h][1-8]/.test(u))mv=game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
     else mv=game.move(mm[1]);
-    if(mv){render();await afterPlayerMove(mv,null,null);return;}say('That move is not legal here, friend. Board unchanged.');return;}
+    if(mv){render();await afterPlayerMove(mv,null,null);return;}say(msg('illegal'));return;}
   if(!/hint|help/i.test(text)){const b=await babyChat(text);if(b)return say(b);}
   const t=text.toLowerCase();
   if(t.includes('hint')||t.includes('help'))return hint();
@@ -920,16 +930,16 @@ document.addEventListener('DOMContentLoaded',async()=>{
   $('elo').oninput=()=>{$('eloVal').textContent=$('elo').value;store.set('elo',$('elo').value);};
   $('new').onclick=()=>{trackPalfrey('game-start-'+settings().mood+'-'+settings().lang);resetState();playerColor=settings().side;game=new Chess();render();
     if(playerColor==='b')knightFirst();
-    else say('New game, your move. Mood and talk level are yours to change any time.');};
+    else say(msg('newGame'));};
   $('undo').onclick=()=>{if(busy)return;
-    if(trainer){if(trainer.step>=2){game.undo();game.undo();trainer.step-=2;reviewLog.pop();selected=null;render();say('Taken back, no questions asked.');}else say('No trainer move yet, friend.');return;}
-    if(puzzle){say('Puzzle position stays, friend. Hint helps, or Puzzle for another.');return;}
+    if(trainer){if(trainer.step>=2){game.undo();game.undo();trainer.step-=2;reviewLog.pop();selected=null;render();say(msg('takenBack'));}else say(msg('noTrainer'));return;}
+    if(puzzle){say(msg('puzzleStay'));return;}
     const hist=game.history().length;
-    if(playerColor==='b'&&hist===1){say('I start as White, friend. Undo opens after your first move.');return;}
-    if(hist>=2){game.undo();game.undo();}else if(hist===1){game.undo();}else{say('Nothing to take back yet, friend.');return;}
-    finished=false;selected=null;render();say('Taken back, no questions asked.');};
+    if(playerColor==='b'&&hist===1){say(msg('startWhite'));return;}
+    if(hist>=2){game.undo();game.undo();}else if(hist===1){game.undo();}else{say(msg('nothingBack'));return;}
+    finished=false;selected=null;render();say(msg('takenBack'));};
   $('hint').onclick=hint;
-  $('review').onclick=showReview;$('replay').onclick=startReplay;$('drill').onclick=startDrill;$('draw').onclick=()=>{if(game.game_over())return;const band=lastPacket&&lastPacket.eval_band;if(band==='winning for you'&&settings().mood==='fight'){say('Not yet, friend — you are winning. Play on gently.');return;}finished=true;busy=false;render();say('Draw agreed. A fair ending, friend.');};$('rematch').onclick=()=>{resetState();playerColor=playerColor==='w'?'b':'w';$('side').value=playerColor;store.set('side',playerColor);game=new Chess();render();if(playerColor==='b')knightFirst();else say('Rematch, sides swapped. Your move, friend.');};$('puzzle').onclick=startPuzzle;$('opening').onclick=startTrainer;$('exportData').onclick=exportData;$('deleteData').onclick=deleteData;$('feedback').onclick=feedback;$('resign').onclick=()=>{if(game.history().length&&!confirm('Stop this game here? No score kept against you.'))return;resetState();playerColor=settings().side;game=new Chess();render();say('We stop here then. Thank you for the game — no score kept against you.');if(playerColor==='b')knightFirst();};
+  $('review').onclick=showReview;$('replay').onclick=startReplay;$('drill').onclick=startDrill;$('draw').onclick=()=>{if(game.game_over())return;const band=lastPacket&&lastPacket.eval_band;if(band==='winning for you'&&settings().mood==='fight'){say(msg('notYet'));return;}finished=true;busy=false;render();say(msg('drawAgreed'));};$('rematch').onclick=()=>{resetState();playerColor=playerColor==='w'?'b':'w';$('side').value=playerColor;store.set('side',playerColor);game=new Chess();render();if(playerColor==='b')knightFirst();else say(msg('rematch'));};$('puzzle').onclick=startPuzzle;$('opening').onclick=startTrainer;$('exportData').onclick=exportData;$('deleteData').onclick=deleteData;$('feedback').onclick=feedback;$('resign').onclick=()=>{if(game.history().length&&!confirm('Stop this game here? No score kept against you.'))return;resetState();playerColor=settings().side;game=new Chess();render();say(msg('stop'));if(playerColor==='b')knightFirst();};
   $('send').onclick=()=>{const v=$('input').value.trim();if(!v)return;
     say(v,'player');$('input').value='';chatReply(v);};
   $('input').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
@@ -950,13 +960,13 @@ document.addEventListener('DOMContentLoaded',async()=>{
   $('soundOn').checked=store.get('soundOn','')==='1';$('soundOn').onchange=()=>store.set('soundOn',$('soundOn').checked?'1':'0');
   $('babyTest').onclick=async()=>{
     store.set('babyUrl',$('babyUrl').value.trim());store.set('babyOn','1');$('babyOn').checked=true;
-    say('Testing baby Qwen voice…');
+    say(msg('testing'));
     const t=await babyLine({player_move:'e4',best_move:'e4',knight_move:'e5',quality:'excellent',
       eval_band:'equal',tags:['fights for the centre'],concepts:[],why:'',level:settings().level,
       mood:'teach',lang:settings().lang,allowed_numbers:[],allowed_moves:['e4','e5'],engine:'stockfish'});
     say(t?('Baby says: '+t):'Baby did not answer or validator rejected her — templates stay on duty. Check llama-server is running and reachable.');};
   if(!store.get('seen','')){$('moodCards').innerHTML='<p>How shall we be today?</p>'+[['gentle','Gentle game'],['teach','Teach me'],['fight','Real fight'],['talk','Just talk']].map(x=>`<button class="act" data-mood="${x[0]}">${x[1]}</button>`).join('');
-    document.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{$('mood').value=b.dataset.mood;store.set('mood',b.dataset.mood);store.set('seen','1');$('moodCards').innerHTML='';say('Mood set: '+b.textContent+'. Change it any time, friend.');});}
+    document.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{$('mood').value=b.dataset.mood;store.set('mood',b.dataset.mood);store.set('seen','1');$('moodCards').innerHTML='';say(msg('moodSet',b.textContent+'. Change it any time, friend.'));});}
   try{const r=JSON.parse(localStorage.getItem('kc-resume')||'null');if(r&&r.pgn){const g=new Chess();if(g.load_pgn(r.pgn)){game=g;playerColor=r.playerColor||'w';$('side').value=playerColor;reviewLog=r.reviewLog||[];}}}catch(e){}
   $('lang').addEventListener('change',()=>applyLanguage(true));applyLanguage(false);
   render();
