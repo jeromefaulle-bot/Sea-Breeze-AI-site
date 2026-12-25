@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Palfrey v3.2</title>
+<title>Palfrey v3.3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d1517;color:#e8f0ee}
 body[data-skin="wood"]{background:#241a12;color:#f3e7d3}
@@ -37,16 +37,16 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 ::-webkit-scrollbar{width:16px;height:16px}
 ::-webkit-scrollbar-thumb{background:#8a6a4a;border-radius:8px;border:3px solid #2b2118}
 ::-webkit-scrollbar-track{background:#2b2118}
-select,button,input[type=text]{min-height:40px}
+select,button,input[type=text]{min-height:38px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 
 /* one-screen layout */
 html,body{height:100%}
 body{display:flex;flex-direction:column;overflow:hidden}
 header{padding:6px 14px 0}h1{font-size:20px}header p{font-size:13px;margin:2px 0}
 main{flex:1;min-height:0;width:100%;max-width:none;grid-template-columns:minmax(420px,min(74vh,660px)) minmax(300px,430px);justify-content:center;gap:12px;padding:8px 12px;align-items:start}
-#board{width:min(100%,calc(100vh - 175px));margin:auto}
+#board{width:min(100%,calc(100vh - 245px));margin:auto}
 main>section:last-child{max-height:calc(100vh - 120px);overflow-y:auto;padding-right:4px}
-#chat{height:min(300px,34vh)}
+#chat{height:min(240px,27vh)}
 .panel{padding:10px 12px;margin-bottom:10px}
 label{margin:4px 0}
 @media(max-width:760px){
@@ -76,37 +76,37 @@ label{margin:4px 0}
 [data-skin="winter"] .dark{background:#5b84b8;color:#ffffff}
 [data-skin="winter"] button.act{background:#5b84b8}
 </style></head><body data-skin="cyber">
-<header><h1>♞ Palfrey <small>v3.2 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
+<header><h1>♞ Palfrey <small>v3.3 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
 <p><strong>Your mood, your session</strong> — just talk, gentle, teach me, or real fight. <strong>Your talk, your rules</strong> — hints only when you ask, undo anytime, no shame, no streaks. Palfrey — chess at your pace, with an AI buddy that never pushes you.</p></header>
 <main>
-<section><div id="board"></div><p id="status"></p>
+<section><div id="board" role="grid" aria-label="Chess board"></div><p id="status" aria-live="polite"></p>
 <div><button class="act" id="new">New game</button><button class="act" id="undo">Undo</button>
 <button class="act" id="hint">Hint (only if you ask)</button><button class="act" id="resign">Stop here</button><button class="act" id="review">Review game</button><button class="act" id="puzzle">Puzzle</button><button class="act" id="opening">Opening trainer</button><button class="act" id="exportData">Export my data</button><button class="act" id="deleteData">Delete my data</button><button class="act" id="feedback">Feedback</button></div>
 <p><small>Tap a piece, tap a square. Promotion is auto-queen for now. Choose White or Black, board flips. New game applies side.</small></p></section>
 <section>
 <div class="panel">
-<label>Mood</label><select id="mood"><option value="gentle">Gentle game</option><option value="teach">Teach me</option><option value="fight">Real fight (quiet)</option><option value="talk">Just talk</option></select>
-<label>Your level</label><select id="level"><option value="newbie">Newbie</option><option value="intermediate">Intermediate</option><option value="strong">Strong</option></select>
-<label>Talk amount</label><select id="talk"><option value="chatty">Chatty</option><option value="occasional">Occasional</option><option value="silent">Silent</option></select>
-<label>Language <select id="lang"><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option><option value="es">Español</option><option value="de">Deutsch</option><option value="ka">ქართული</option></select></label>
-<label>Play as</label><select id="side"><option value="w">White</option><option value="b">Black</option></select>
-<label>Skin</label><select id="skin"><option value="cyber">Cyber Knight</option><option value="wood">Wood &amp; Brass</option><option value="sea">Batumi Sea</option><option value="mountain">Mountain</option><option value="sunset">Sunset</option><option value="winter">Winter</option></select>
-<label>Knight strength ≈ <span id="eloVal">1100</span> (adapts gently after games)</label>
+<label id="labelMood" for="mood">Mood</label><select id="mood"><option value="gentle">Gentle game</option><option value="teach">Teach me</option><option value="fight">Real fight (quiet)</option><option value="talk">Just talk</option></select>
+<label id="labelLevel" for="level">Your level</label><select id="level"><option value="newbie">Newbie</option><option value="intermediate">Intermediate</option><option value="strong">Strong</option></select>
+<label id="labelTalk" for="talk">Talk amount</label><select id="talk"><option value="chatty">Chatty</option><option value="occasional">Occasional</option><option value="silent">Silent</option></select>
+<label id="labelLang" for="lang">Language <select id="lang"><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option><option value="es">Español</option><option value="de">Deutsch</option><option value="ka">ქართული</option></select></label>
+<label id="labelSide" for="side">Play as</label><select id="side"><option value="w">White</option><option value="b">Black</option></select>
+<label id="labelSkin" for="skin">Skin</label><select id="skin"><option value="cyber">Cyber Knight</option><option value="wood">Wood &amp; Brass</option><option value="sea">Batumi Sea</option><option value="mountain">Mountain</option><option value="sunset">Sunset</option><option value="winter">Winter</option></select>
+<label id="labelStrength" for="elo">Knight strength ≈ <span id="eloVal">1100</span> (adapts gently after games)</label>
 <input type="range" id="elo" min="600" max="2100" step="50" style="width:100%">
 </div>
-<div class="panel"><div id="chat"></div>
+<div class="panel"><div id="chat" aria-live="polite"></div>
 <div class="row"><input type="text" id="input" placeholder="Talk to Palfrey… (try: hint, joke, tired)"><button class="act" id="send">Send</button></div></div>
-<details class="panel"><summary>Baby Qwen voice (optional)</summary>
+<details class="panel"><summary id="babySummary">Baby Qwen voice (optional)</summary>
 <p><small>Local llama-server endpoint. She only turns the fact packet into words; validator rejects invented moves/numbers; templates are fallback.</small></p>
 <label>Endpoint <input id="babyUrl" style="width:100%" placeholder="http://127.0.0.1:8080"></label>
 <label><input type="checkbox" id="babyOn"> Use baby Qwen voice</label>
 <button id="babyTest" type="button">Test baby voice</button>
 <label>Voice <select id="voiceSel" style="width:100%"></select></label>
 <label><input type="checkbox" id="speakOn"> 🔊 Palfrey speaks aloud (browser voice)</label></details>
-<details class="panel"><summary>Fact packet — what baby Qwen will see (never the raw board)</summary><pre id="packet">Play a move…</pre></details>
+<details class="panel"><summary id="packetSummary">Fact packet — what baby Qwen will see (never the raw board)</summary><pre id="packet">Play a move…</pre></details>
 <p><small id="engineNote">Engine: starting Stockfish…</small></p>
 <p><small>Licences: chess rules by chess.js 0.10.3, BSD-2-Clause, © Jeff Hlywa.
-Opponent/analyst: Stockfish 10 via stockfish.js, GPLv3, unmodified, running as a separate UCI worker. Licence: gnu.org/licenses/gpl-3.0 — Corresponding source: github.com/official-stockfish/Stockfish and github.com/nmrugg/stockfish.js .
+Opponent/analyst: Stockfish 10 via stockfish.js, GPLv3, unmodified, running as a separate UCI worker. Licence: <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPLv3</a> — Corresponding source: <a href="https://github.com/ddugovic/Stockfish">ddugovic/Stockfish</a> and <a href="https://github.com/niklasf/stockfish.js">niklasf/stockfish.js</a>.
 No account, nothing leaves this device, not a cheating aid for live games.</small></p>
 </section></main>
 <script>/* chess.js 0.10.3 BSD-2-Clause (c) Jeff Hlywa */
@@ -239,11 +239,20 @@ function tagsFor(move){
   return t;
 }
 function validateReply(text,packet){ // baby-Qwen gate, already applied to templates
+  packet=packet||{};const concepts=packet.concepts||[];
   const allowed=new Set([packet.player_move,packet.best_move,packet.knight_move,...(packet.allowed_moves||[])].filter(Boolean));
   const sans=text.match(/\b(?:O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])[+#]?\b/g)||[];
   for(const s of sans){ if(!allowed.has(s.replace(/[+#]$/,''))&&!allowed.has(s)) return{ok:false,reason:'move not in packet: '+s}; }
   const nums=text.match(/\b\d+(?:\.\d+)?\b/g)||[];
-  for(const n of nums){ if(!packet.allowed_numbers.includes(n)) return{ok:false,reason:'number not in packet: '+n}; }
+  for(const n of nums){ if(!(packet.allowed_numbers||[]).includes(n)) return{ok:false,reason:'number not in packet: '+n}; }
+  if(/checkmate|\bmate\b|échec et mat|\bmat\b|мат|jaque mate|schachmatt|მატი/i.test(text)&&!concepts.includes('checkmate'))
+    return{ok:false,reason:'mate claim not in packet'};
+  const openings=['Ruy Lopez','Italian Game','Sicilian Defence','French Defence','Caro-Kann','Scandinavian Defence','Pirc Defence','London System'];
+  for(const o of openings)if(text.includes(o)&&packet.opening!==o&&!(packet.opening||'').includes(o))
+    return{ok:false,reason:'opening not in packet: '+o};
+  const pieceSq=text.match(/(queen|king|rook|bishop|knight|pawn|dame|tour|fou|cavalier|pion|roi|ферзь|ладья|слон|конь|пешка|король|dama|torre|alfil|caballo|peón|rey|Springer|Läufer|Turm|Bauer|König|ლაზიერი|ეტლი|კუ|მხედარი|პაიკი|მეფე)[^.!?]{0,24}?\b([a-h][1-8])\b/i);
+  if(pieceSq&&!concepts.some(c=>c.includes(pieceSq[2])))
+    return{ok:false,reason:'piece-on-square not in packet: '+pieceSq[0]};
   return{ok:true};
 }
 if(typeof module!=='undefined')module.exports={evaluate,analyse,pickOpponentMove,gradePlayerMove,tagsFor,validateReply};
@@ -379,7 +388,7 @@ function uciToSan(fen,uci){
 function skillForElo(elo){return Math.max(0,Math.min(20,Math.round((elo-600)/75)));}
 
 
-/* ---------- Palfrey v3.2: languages, openings, mistake memory ---------- */
+/* ---------- Palfrey v3.3: languages, openings, mistake memory ---------- */
 const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German',ka:'Georgian'};
 const T={
  en:{hello:'Hello, I am Palfrey, your knight — an AI companion, not a human. Play, learn, or just talk; I will never push you. Hints only when you ask.',
@@ -475,7 +484,7 @@ const PHRASE_T={
   ['better for you','უკეთესია შენთვის'],['slightly better for me','ცოტა უკეთესია ჩემთვის'],['better for me','უკეთესია ჩემთვის'],
   ['develops knight','მხედარს ავითარებს'],['controls centre','ცენტრს აკონტროლებს'],['fights for the centre','ცენტრისთვის იბრძვის']]};
 
-const FEM={fr:['queen','rook'],ru:['queen','rook','pawn'],es:['queen','rook'],de:['queen'],ka:[]};
+const FEM={fr:['queen','rook'],ru:['rook','pawn'],es:['queen','rook'],de:['queen'],ka:[]};
 const POSS={fr:{your:['ton','ta'],my:['mon','ma']},ru:{your:['твой','твоя'],my:['мой','моя']},
  es:{your:['tu','tu'],my:['mi','mi']},de:{your:['dein','deine'],my:['mein','meine']},ka:{your:['შენი','შენი'],my:['ჩემი','ჩემი']}};
 function translateFact(text,lang){
@@ -486,9 +495,12 @@ function translateFact(text,lang){
   for(const[en,tr]of PHRASE_T[lang])out=out.split(en).join(tr);
   for(const[en,tr]of Object.entries(PIECE_T[lang]))
     out=out.replace(new RegExp('\\b'+en+'\\b','g'),tr);
-  out=out.replace(/\bon ([a-h][1-8])\b/g,lang==='ru'?'на $1':lang==='de'?'auf $1':lang==='es'?'en $1':'en $1');
+  out=out.replace(/\bon ([a-h][1-8])\b/g,lang==='ru'?'на $1':lang==='de'?'auf $1':lang==='ka'?'$1-ზე':'en $1');
   if(lang==='fr')out=out.replace(/\b(dame|tour)( en [a-h][1-8]) est attaqué et n'est pas défendu\b/g,"$1$2 est attaquée et n'est pas défendue")
     .replace(/\b(dame|tour)( en [a-h][1-8]) est cloué\b/g,'$1$2 est clouée');
+  if(lang==='es')out=out.replace(/\b(dama|torre)( en [a-h][1-8]) está atacado y sin defensa\b/g,'$1$2 está atacada y sin defensa')
+    .replace(/\b(dama|torre)( en [a-h][1-8]) está clavado\b/g,'$1$2 está clavada');
+  if(lang==='ru')out=out.replace(/\b(ладья|пешка)( на [a-h][1-8]) привязан\b/g,'$1$2 привязана');
   out=out.replace(/\band\b/g,lang==='fr'?'et':lang==='ru'?'и':lang==='es'?'y':lang==='ka'?'და':'und');
   return out;}
 function translatedPacket(packet,lang){
@@ -496,15 +508,11 @@ function translatedPacket(packet,lang){
     concepts:(packet.concepts||[]).map(c=>translateFact(c,lang)),
     why:translateFact(packet.why,lang),
     eval_band:translateFact(packet.eval_band,lang),
-    opening:lang==='fr'?({'Ruy Lopez':'la partie espagnole','Italian Game':'la partie italienne',
-      'Sicilian Defence':'la défense sicilienne','French Defence':'la défense française',
-      'Caro-Kann Defence':'la défense Caro-Kann','Scandinavian Defence':'la défense scandinave',
-      'Pirc Defence':'la défense Pirc','Queen\u2019s Gambit':'le gambit dame',
-      'Indian Defence':'la défense indienne','King\u2019s Indian Defence':'la défense est-indienne',
-      'Dutch Defence':'la défense hollandaise','English Opening':'l\u2019ouverture anglaise',
-      'Réti Opening':'l\u2019ouverture Réti','King\u2019s Pawn Opening':'l\u2019ouverture du pion roi',
-      'Queen\u2019s Pawn Game':'le début du pion dame','King\u2019s Gambit':'le gambit roi',
-      'Philidor Defence':'la défense Philidor','Bishop\u2019s Opening':'l\u2019ouverture du fou'}[packet.opening]||packet.opening):packet.opening,
+    opening:({fr:{'Ruy Lopez':'la partie espagnole','Italian Game':'la partie italienne','Sicilian Defence':'la défense sicilienne','French Defence':'la défense française','Caro-Kann Defence':'la défense Caro-Kann','Scandinavian Defence':'la défense scandinave','Pirc Defence':'la défense Pirc','Queen\u2019s Gambit':'le gambit dame','Indian Defence':'la défense indienne','King\u2019s Indian Defence':'la défense est-indienne','Dutch Defence':'la défense hollandaise','English Opening':'l\u2019ouverture anglaise','Réti Opening':'l\u2019ouverture Réti','King\u2019s Pawn Opening':'l\u2019ouverture du pion roi','Queen\u2019s Pawn Game':'le début du pion dame','King\u2019s Gambit':'le gambit roi','Philidor Defence':'la défense Philidor','Bishop\u2019s Opening':'l\u2019ouverture du fou'},
+      ru:{'Italian Game':'итальянская партия','Sicilian Defence':'сицилианская защита','French Defence':'французская защита','Caro-Kann Defence':'защита Каро-Канн','Queen\u2019s Gambit':'ферзевый гамбит','English Opening':'английское начало'},
+      es:{'Italian Game':'apertura italiana','Sicilian Defence':'defensa siciliana','French Defence':'defensa francesa','Caro-Kann Defence':'defensa Caro-Kann','Queen\u2019s Gambit':'gambito de dama','English Opening':'apertura inglesa'},
+      de:{'Italian Game':'italienische Partie','Sicilian Defence':'sizilianische Verteidigung','French Defence':'französische Verteidigung','Caro-Kann Defence':'Caro-Kann-Verteidigung','Queen\u2019s Gambit':'Damengambit','English Opening':'englische Eröffnung'},
+      ka:{'Italian Game':'იტალიური პარტია','Sicilian Defence':'სიცილიური დაცვა','French Defence':'ფრანგული დაცვა','Caro-Kann Defence':'კარო-კანის დაცვა','Queen\u2019s Gambit':'ლაზიერის გამბიტი','English Opening':'ინგლისური დასაწყისი'}}[lang]||{})[packet.opening]||packet.opening,
     tags:(packet.tags||[]).map(t=>translateFact(t,lang))};}
 
 const store={get(k,d){try{return localStorage.getItem('kc-'+k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem('kc-'+k,v)}catch(e){}}};
@@ -517,7 +525,7 @@ async function babyLine(rawPacket){
    +`Reply in ${LANGNAME[packet.lang]||'English'}. 1-2 short warm sentences, level ${packet.level}, mood ${packet.mood}. `
    +`Player played ${packet.player_move} (${packet.quality}). Best ${packet.best_move}. I played ${packet.knight_move||'-'}. `
    +`Position ${packet.eval_band}. Concepts: ${(packet.concepts||[]).join('; ')||'none'}. ${packet.why||''} `
-   +`Use ONLY these facts. Never invent moves, numbers, evals, openings or mate.`;
+   +`Use ONLY these facts. Never invent moves, numbers, evals, openings or mate. Never name a piece on a square unless a concept above says that exact piece and square.`;
   try{
     const ctl=new AbortController();setTimeout(()=>ctl.abort(),12000);
     const r=await fetch(url.replace(/\/$/,'')+'/v1/chat/completions',{
@@ -539,28 +547,56 @@ async function babyChat(text){
     const r=await fetch(url.replace(/\/$/,'')+'/v1/chat/completions',{
       method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
       body:JSON.stringify({model:'baby',temperature:0.8,max_tokens:120,
-        messages:[{role:'system',content:'You are Palfrey, a gentle AI chess companion horse. Reply in '+(LANGNAME[store.get('lang','en')]||'English')+'. Warm, brief, never pushy. You are an AI, never claim to be human. Do not invent chess moves, evaluations or opening names; if asked about the position, say the engine facts are shown in the game panel.'},
+        messages:[{role:'system',content:'You are Palfrey, a gentle AI chess companion horse. Reply in '+(LANGNAME[store.get('lang','en')]||'English')+'. Warm, brief, never pushy. You are an AI, never claim to be human. Do not invent chess moves, numbers, evaluations, mate claims, piece positions or opening names; if asked about the position, say the engine facts are shown in the game panel. Never ask for personal data. If someone may be unsafe, gently suggest a trusted adult or local emergency help.'},
         {role:'user',content:text}]})});
     if(!r.ok)return null;
     const j=await r.json();
     const out=(j.choices&&j.choices[0]&&j.choices[0].message.content||'').trim();
     if(!out||out.length>500)return null;
     const pkt=lastPacket||{allowed_numbers:[],allowed_moves:[]};
-    return validateReply(out,{...pkt,allowed_numbers:[...pkt.allowed_numbers,...(out.match(/\b\d+\b/g)||[])]}).ok?out:null;
+    return validateReply(out,pkt).ok?out:null;
   }catch(e){return null;}
 }
 
 /* ---------- UI ---------- */
 if(typeof document!=='undefined'){
 const GLYPH={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
-let game=new Chess(), selected=null, busy=false, lastPacket=null;
+let game=new Chess(), selected=null, busy=false, lastPacket=null, gameEpoch=0, finished=false, eloAdjusted=false;
+function resetState(){gameEpoch++;selected=null;busy=false;puzzle=null;trainer=null;reviewLog=[];lastPacket=null;finished=false;eloAdjusted=false;}
 const $=id=>document.getElementById(id);
 function settings(){return{mood:$('mood').value,level:$('level').value,talk:$('talk').value,elo:+$('elo').value,skin:$('skin').value,side:($('side')?$('side').value:'w'),lang:($('lang')?$('lang').value:'en')};}
+
+const UI_T={
+en:{mood:'Mood',level:'Your level',talk:'Talk amount',lang:'Language',side:'Play as',skin:'Skin',strength:'Knight strength',new:'New game',undo:'Undo',hint:'Hint (only if you ask)',resign:'Stop here',review:'Review game',puzzle:'Puzzle',opening:'Opening trainer',exportData:'Export my data',deleteData:'Delete my data',feedback:'Feedback',send:'Send',babyTest:'Test baby voice',yourMove:'Your move.',thinking:'Palfrey is thinking…',checkmate:'Checkmate.',draw:'Draw.',talkPlaceholder:'Talk to Palfrey… (try: hint, joke, tired)'},
+fr:{mood:'Humeur',level:'Ton niveau',talk:'Quantité de discussion',lang:'Langue',side:'Jouer avec',skin:'Thème',strength:'Force du cavalier',new:'Nouvelle partie',undo:'Annuler',hint:'Indice (seulement si tu demandes)',resign:'Arrêter ici',review:'Revoir la partie',puzzle:'Problème',opening:'Entraîneur d’ouvertures',exportData:'Exporter mes données',deleteData:'Supprimer mes données',feedback:'Avis',send:'Envoyer',babyTest:'Tester la voix bébé',yourMove:'À toi de jouer.',thinking:'Palfrey réfléchit…',checkmate:'Échec et mat.',draw:'Partie nulle.',talkPlaceholder:'Parle à Palfrey… (indice, blague, fatigué)'},
+ru:{mood:'Настроение',level:'Твой уровень',talk:'Разговорчивость',lang:'Язык',side:'Играть за',skin:'Тема',strength:'Сила коня',new:'Новая партия',undo:'Отменить',hint:'Подсказка (только по просьбе)',resign:'Остановиться',review:'Обзор партии',puzzle:'Задача',opening:'Тренер дебютов',exportData:'Экспорт моих данных',deleteData:'Удалить мои данные',feedback:'Отзыв',send:'Отправить',babyTest:'Проверить голос малышки',yourMove:'Твой ход.',thinking:'Палфри думает…',checkmate:'Мат.',draw:'Ничья.',talkPlaceholder:'Поговори с Палфри…'},
+es:{mood:'Ánimo',level:'Tu nivel',talk:'Cantidad de charla',lang:'Idioma',side:'Jugar con',skin:'Tema',strength:'Fuerza del caballo',new:'Nueva partida',undo:'Deshacer',hint:'Pista (solo si la pides)',resign:'Parar aquí',review:'Revisar partida',puzzle:'Problema',opening:'Entrenador de aperturas',exportData:'Exportar mis datos',deleteData:'Borrar mis datos',feedback:'Opinión',send:'Enviar',babyTest:'Probar voz bebé',yourMove:'Tu jugada.',thinking:'Palfrey piensa…',checkmate:'Jaque mate.',draw:'Tablas.',talkPlaceholder:'Habla con Palfrey…'},
+de:{mood:'Stimmung',level:'Dein Niveau',talk:'Gesprächigkeit',lang:'Sprache',side:'Spielen als',skin:'Design',strength:'Springer-Stärke',new:'Neues Spiel',undo:'Rückgängig',hint:'Hinweis (nur auf Wunsch)',resign:'Hier stoppen',review:'Spiel ansehen',puzzle:'Aufgabe',opening:'Eröffnungstrainer',exportData:'Meine Daten exportieren',deleteData:'Meine Daten löschen',feedback:'Feedback',send:'Senden',babyTest:'Baby-Stimme testen',yourMove:'Du bist am Zug.',thinking:'Palfrey denkt nach…',checkmate:'Schachmatt.',draw:'Remis.',talkPlaceholder:'Sprich mit Palfrey…'},
+ka:{mood:'განწყობა',level:'შენი დონე',talk:'საუბრის რაოდენობა',lang:'ენა',side:'ითამაშე',skin:'თემა',strength:'მხედრის ძალა',new:'ახალი თამაში',undo:'დაბრუნება',hint:'მინიშნება (მხოლოდ მოთხოვნით)',resign:'აქ გაჩერება',review:'თამაშის მიმოხილვა',puzzle:'ამოცანა',opening:'დებიუტის ტრენერი',exportData:'ჩემი მონაცემების ექსპორტი',deleteData:'ჩემი მონაცემების წაშლა',feedback:'უკუკავშირი',send:'გაგზავნა',babyTest:'ბეიბი ხმის ტესტი',yourMove:'შენი სვლაა.',thinking:'პალფრი ფიქრობს…',checkmate:'მატი.',draw:'ყაიმი.',talkPlaceholder:'ესაუბრე პალფრის…'}};
+const OPTION_T={
+en:{gentle:'Gentle game',teach:'Teach me',fight:'Real fight (quiet)',talk:'Just talk',newbie:'Newbie',intermediate:'Intermediate',strong:'Strong',chatty:'Chatty',occasional:'Occasional',silent:'Silent',w:'White',b:'Black'},
+fr:{gentle:'Partie douce',teach:'Apprends-moi',fight:'Vrai combat (calme)',talk:'Simple discussion',newbie:'Débutant',intermediate:'Intermédiaire',strong:'Fort',chatty:'Bavard',occasional:'Parfois',silent:'Silencieux',w:'Blancs',b:'Noirs'},
+ru:{gentle:'Мягкая партия',teach:'Учи меня',fight:'Настоящий бой (тихо)',talk:'Просто разговор',newbie:'Новичок',intermediate:'Средний',strong:'Сильный',chatty:'Разговорчивый',occasional:'Иногда',silent:'Тихо',w:'Белые',b:'Чёрные'},
+es:{gentle:'Partida suave',teach:'Enséñame',fight:'Combate real (tranquilo)',talk:'Solo hablar',newbie:'Principiante',intermediate:'Intermedio',strong:'Fuerte',chatty:'Hablador',occasional:'A veces',silent:'Silencioso',w:'Blancas',b:'Negras'},
+de:{gentle:'Sanftes Spiel',teach:'Bring mir bei',fight:'Echter Kampf (ruhig)',talk:'Nur reden',newbie:'Anfänger',intermediate:'Mittel',strong:'Stark',chatty:'Gesprächig',occasional:'Manchmal',silent:'Still',w:'Weiß',b:'Schwarz'},
+ka:{gentle:'ნაზი თამაში',teach:'მასწავლე',fight:'ნამდვილი ბრძოლა (ჩუმად)',talk:'უბრალოდ საუბარი',newbie:'დამწყები',intermediate:'საშუალო',strong:'ძლიერი',chatty:'მოლაპარაკე',occasional:'ზოგჯერ',silent:'ჩუმად',w:'თეთრი',b:'შავი'}};
+function applyLanguage(greet=false){
+  const lang=settings().lang,ui=UI_T[lang]||UI_T.en;document.documentElement.lang=lang;
+  const labels={labelMood:ui.mood,labelLevel:ui.level,labelTalk:ui.talk,labelSide:ui.side,labelSkin:ui.skin};
+  for(const[id,text]of Object.entries(labels))if($(id))$(id).textContent=text;
+  if($('labelLang'))$('labelLang').childNodes[0].textContent=ui.lang+' ';
+  if($('labelStrength'))$('labelStrength').childNodes[0].textContent=ui.strength+' ≈ ';
+  for(const id of['new','undo','hint','resign','review','puzzle','opening','exportData','deleteData','feedback','send','babyTest'])if($(id))$(id).textContent=ui[id];
+  $('input').placeholder=ui.talkPlaceholder;
+  const opts=OPTION_T[lang]||{};
+  document.querySelectorAll('option').forEach(o=>{if(opts[o.value])o.textContent=opts[o.value];});
+  render();if(greet)say(T[lang].hello);
+}
 function speakAloud(text){
   try{
     if(store.get('speakOn','')!=='1'||!window.speechSynthesis)return;
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text.replace(/[^\w\s.,!?'-]/g,''));
+    const u=new SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\s.,!?'-]/gu,''));
     u.rate=0.98;u.pitch=0.9;u.lang={en:'en-GB',fr:'fr-FR',ru:'ru-RU',es:'es-ES',de:'de-DE',ka:'ka-GE'}[settings().lang||'en'];
     const vs=speechSynthesis.getVoices();const v=vs[+store.get('voiceIdx','-1')]||vs.find(v=>v.lang&&v.lang.startsWith(settings().lang||'en'));
     if(v)u.voice=v;
@@ -585,16 +621,18 @@ function render(){
     d.textContent=pc?GLYPH[pc.color][pc.type]:'';
     d.setAttribute('aria-label',sq+(pc?' '+pc.color+' '+pc.type:''));
     d.onclick=()=>tap(sq);$('board').appendChild(d);}
-  $('status').textContent=game.in_checkmate()?'Checkmate.':game.in_draw()?'Draw.':
-    busy?'Palfrey is thinking…':game.turn()===playerColor?'Your move.':'Palfrey is thinking…';
+  const ui=UI_T[settings().lang]||UI_T.en;
+  $('status').textContent=game.in_checkmate()?ui.checkmate:game.in_draw()?ui.draw:
+    busy?ui.thinking:game.turn()===playerColor?ui.yourMove:ui.thinking;
   document.body.dataset.skin=settings().skin;
 }
 async function tap(sq){
+  const epoch=gameEpoch;
   if(trainer&&selected){
     const probe=new Chess(game.fen());const mv=probe.move({from:selected,to:sq,promotion:'q'});
     const want=trainer.line.moves[trainer.step];
     if(!mv||mv.san!==want){selected=null;render();say('Not the line move, friend. We look for '+want+' here. Try again, no shame.');return;}
-    game.move(mv);selected=null;trainer.step++;
+    game.move(mv);selected=null;reviewLog.push({move:want,quality:'good',best:want,concepts:[],opening:trainer.line.name});trainer.step++;
     if(trainer.step>=trainer.line.moves.length){const n=trainer.line.name;trainer=null;render();say(n+' line complete. Beautiful. Opening trainer for next line, New game to play it live.');return;}
     const reply=game.move(trainer.line.moves[trainer.step]);trainer.step++;render();
     say('Yes. I reply '+reply.san+'. Your move.');return;
@@ -602,7 +640,7 @@ async function tap(sq){
   if(puzzle&&selected){
     const uci=selected+sq;
     if(uci!==puzzle.sol){selected=null;render();say('Not that one, friend. Look again — '+puzzle.theme+'.');return;}
-    const mv=game.move({from:selected,to:sq,promotion:'q'});selected=null;puzzle=null;render();
+    const mv=game.move({from:selected,to:sq,promotion:'q'});selected=null;reviewLog.push({move:mv.san,quality:'excellent',best:mv.san,concepts:[],opening:null});puzzle=null;render();
     say('Solved: '+mv.san+'. Beautiful. Puzzle button for another, New game for a full game.');return;
   }
   if(busy||game.turn()!==playerColor||game.game_over())return;
@@ -613,7 +651,7 @@ async function tap(sq){
     busy=true;render();
     let beforeBest=null,bestSan=null;
     if(sfOk){const a=await sfSearch(fenBefore,{skill:20,multipv:3,movetime:250});
-      if(a&&a.lines.length){beforeBest=a.lines[0].score;bestSan=uciToSan(fenBefore,a.lines[0].pv[0]);}}
+      if(epoch!==gameEpoch)return;if(a&&a.lines.length){beforeBest=a.lines[0].score;bestSan=uciToSan(fenBefore,a.lines[0].pv[0]);}}
     if(beforeBest===null){const t=analyse(game,2);beforeBest=t[0].score;bestSan=t[0].move.san;}
     const mv=game.move({from:selected,to:sq,promotion:'q'});
     selected=null;render();
@@ -664,10 +702,11 @@ function evalBand(score){
   return'better for me';
 }
 async function afterPlayerMove(mv,beforeBest,bestSan){
+  const epoch=gameEpoch;
   let after=null,afterPv=[];
   if(sfOk&&!game.game_over()){const fenAfter=game.fen();
     const a=await sfSearch(fenAfter,{skill:20,multipv:1,movetime:200});
-    if(a&&a.lines.length){after=a.lines[0].score;afterPv=pvToSan(fenAfter,a.lines[0].pv,4);}}
+    if(epoch!==gameEpoch)return;if(a&&a.lines.length){after=a.lines[0].score;afterPv=pvToSan(fenAfter,a.lines[0].pv,4);}}
   if(after===null)after=evaluate(game);
   let g=gradePlayerMove(beforeBest,after,playerColor==='w');
   if(mv.san===bestSan)g={quality:'excellent',loss:0}; // played engine's best: never a slip (search noise)
@@ -685,7 +724,7 @@ async function afterPlayerMove(mv,beforeBest,bestSan){
   let km=null;
   if(sfOk){const o=await sfSearch(game.fen(),{skill:skillForElo(settings().elo),multipv:1,movetime:300});
     if(o&&o.bestmove&&o.bestmove!=='(none)')
-      km=game.move({from:o.bestmove.slice(0,2),to:o.bestmove.slice(2,4),promotion:o.bestmove[4]||'q'});}
+      if(epoch!==gameEpoch)return;km=game.move({from:o.bestmove.slice(0,2),to:o.bestmove.slice(2,4),promotion:o.bestmove[4]||'q'});}
   if(!km){const pick=pickOpponentMove(game,settings().elo);if(pick)km=game.move(pick.move);}
   if(km){packet.knight_move=km.san;packet.tags=packet.tags.concat(tagsFor(km).map(t=>'knight: '+t));}
   const line=companionLine(packet);
@@ -693,7 +732,7 @@ async function afterPlayerMove(mv,beforeBest,bestSan){
   if(line){const v=validateReply(line,packet);
     const el=say(v.ok?line:'Good game we have here.'); // comment+sound now
     const baby=await babyLine(packet);
-    if(baby&&el)el.textContent=baby; // baby quietly improves the words
+    if(baby&&el&&epoch===gameEpoch)el.textContent=baby; // baby quietly improves the words
     const mk=mistakeNote(packet);
     if(mk)say(T[settings().lang||'en'].again(mk));
   }
@@ -714,7 +753,7 @@ const PUZZLES=[
  {fen:'6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1',sol:'d1d8',theme:'Queen back-rank mate'}];
 let puzzle=null,puzzleIdx=0;
 function startPuzzle(){
-  puzzle=PUZZLES[puzzleIdx%PUZZLES.length];puzzleIdx++;
+  gameEpoch++;finished=false;puzzle=PUZZLES[puzzleIdx%PUZZLES.length];puzzleIdx++;trainer=null;
   playerColor='w';game=new Chess(puzzle.fen);selected=null;busy=false;reviewLog=[];render();
   say('Puzzle: '+puzzle.theme+'. White to move. Take your time, hint button helps, no shame.');
 }
@@ -726,7 +765,7 @@ const OPENING_LINES=[
 let trainer=null,trainerIdx=0;
 function startTrainer(){
   const line=OPENING_LINES[trainerIdx%OPENING_LINES.length];trainerIdx++;
-  trainer={line,step:0};puzzle=null;playerColor='w';game=new Chess();selected=null;busy=false;reviewLog=[];render();
+  gameEpoch++;finished=false;trainer={line,step:0};puzzle=null;playerColor='w';game=new Chess();selected=null;busy=false;reviewLog=[];render();
   say('Opening trainer: '+line.name+'. '+line.idea+' Your move, hint helps.');
 }
 let reviewLog=[];
@@ -760,38 +799,39 @@ function deleteData(){
 }
 
 function feedback(){
-  const body=encodeURIComponent('Palfrey feedback\nVersion: v3.2\nLanguage: '+settings().lang+'\nMood: '+settings().mood+'\nSkin: '+settings().skin+'\n\nWhat I liked:\n\nWhat to fix:\n\nFeature wish:\n');
+  const body=encodeURIComponent('Palfrey feedback\nVersion: v3.3\nLanguage: '+settings().lang+'\nMood: '+settings().mood+'\nSkin: '+settings().skin+'\n\nWhat I liked:\n\nWhat to fix:\n\nFeature wish:\n');
   location.href='mailto:jeromefaulle@gmail.com?subject='+encodeURIComponent('Palfrey feedback')+'&body='+body;
   say('Feedback draft opened in your mail app. Nothing sent until you press send. Thank you, friend.');
 }
 function finish(packet){
-  busy=false;render();
+  if(finished)return;finished=true;busy=false;render();
   if(game.in_checkmate())say(game.turn()===playerColor?'Checkmate — my game this time. Rematch only if you feel like it.':'Checkmate, you win. Beautifully done.');
   else say('Drawn. A fair ending, friend.');
   let elo=settings().elo;
-  if(game.in_checkmate())elo+=game.turn()===playerColor?-50:50;
+  if(game.in_checkmate()&&!eloAdjusted){elo+=game.turn()===playerColor?-50:50;eloAdjusted=true;}
   elo=Math.max(600,Math.min(2100,elo));$('elo').value=elo;$('eloVal').textContent=elo;
   store.set('elo',elo);
   if(packet)showPacket(packet);
 }
 
 async function knightFirst(){
-  busy=true;render();
+  const epoch=gameEpoch;busy=true;render();
   let km=null;
   if(sfOk){const o=await sfSearch(game.fen(),{skill:skillForElo(settings().elo),multipv:1,movetime:300});
-    if(o&&o.bestmove&&o.bestmove!=='(none)')km=game.move({from:o.bestmove.slice(0,2),to:o.bestmove.slice(2,4),promotion:o.bestmove[4]||'q'});}
+    if(epoch!==gameEpoch)return;if(o&&o.bestmove&&o.bestmove!=='(none)')km=game.move({from:o.bestmove.slice(0,2),to:o.bestmove.slice(2,4),promotion:o.bestmove[4]||'q'});}
   if(!km){const pick=pickOpponentMove(game,settings().elo);if(pick)km=game.move(pick.move);}
   busy=false;render();
   say(km?`You play Black. I start: ${km.san}. Your move, friend.`:'You play Black. Your move, friend.');
 }
 async function hint(){
+  const epoch=gameEpoch;
   if(trainer){say('Since you ask: line move is '+trainer.line.moves[trainer.step]+'.');return;}
   if(puzzle){say('Since you ask: start from '+puzzle.sol.slice(0,2)+'. The rest is yours.');return;}
   if(busy||game.turn()!==playerColor||game.game_over())return;
   busy=true;render();
   let sans=null;
   if(sfOk){const a=await sfSearch(game.fen(),{skill:20,multipv:3,movetime:400});
-    if(a&&a.lines.length)sans=a.lines.map(l=>uciToSan(game.fen(),l.pv[0]));}
+    if(epoch!==gameEpoch)return;if(a&&a.lines.length)sans=a.lines.map(l=>uciToSan(game.fen(),l.pv[0]));}
   if(!sans)sans=analyse(game,2).slice(0,3).map(t=>t.move.san);
   busy=false;render();
   say('Since you ask: consider '+sans.join(', ')+'. First is my favourite, but your move, your game.');
@@ -813,13 +853,18 @@ document.addEventListener('DOMContentLoaded',async()=>{
     $(id).onchange=()=>{store.set(id,$(id).value);render();};}
   $('elo').value=store.get('elo','1100');$('eloVal').textContent=$('elo').value;
   $('elo').oninput=()=>{$('eloVal').textContent=$('elo').value;store.set('elo',$('elo').value);};
-  $('new').onclick=()=>{puzzle=null;trainer=null;reviewLog=[];playerColor=settings().side;game=new Chess();selected=null;busy=false;render();
+  $('new').onclick=()=>{resetState();playerColor=settings().side;game=new Chess();render();
     if(playerColor==='b')knightFirst();
     else say('New game, your move. Mood and talk level are yours to change any time.');};
-  $('undo').onclick=()=>{if(busy)return;game.undo();game.undo();selected=null;render();
-    say('Taken back, no questions asked.');};
+  $('undo').onclick=()=>{if(busy)return;
+    if(trainer){if(trainer.step>=2){game.undo();game.undo();trainer.step-=2;reviewLog.pop();selected=null;render();say('Taken back, no questions asked.');}else say('No trainer move yet, friend.');return;}
+    if(puzzle){say('Puzzle position stays, friend. Hint helps, or Puzzle for another.');return;}
+    const hist=game.history().length;
+    if(playerColor==='b'&&hist===1){say('I start as White, friend. Undo opens after your first move.');return;}
+    if(hist>=2){game.undo();game.undo();}else if(hist===1){game.undo();}else{say('Nothing to take back yet, friend.');return;}
+    finished=false;selected=null;render();say('Taken back, no questions asked.');};
   $('hint').onclick=hint;
-  $('review').onclick=showReview;$('puzzle').onclick=startPuzzle;$('opening').onclick=startTrainer;$('exportData').onclick=exportData;$('deleteData').onclick=deleteData;$('feedback').onclick=feedback;$('resign').onclick=()=>{say('We stop here then. Thank you for the game — no score kept against you.');game=new Chess();render();};
+  $('review').onclick=showReview;$('puzzle').onclick=startPuzzle;$('opening').onclick=startTrainer;$('exportData').onclick=exportData;$('deleteData').onclick=deleteData;$('feedback').onclick=feedback;$('resign').onclick=()=>{resetState();playerColor=settings().side;game=new Chess();render();say('We stop here then. Thank you for the game — no score kept against you.');if(playerColor==='b')knightFirst();};
   $('send').onclick=()=>{const v=$('input').value.trim();if(!v)return;
     say(v,'player');$('input').value='';chatReply(v);};
   $('input').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
@@ -844,14 +889,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
       eval_band:'equal',tags:['fights for the centre'],concepts:[],why:'',level:settings().level,
       mood:'teach',lang:settings().lang,allowed_numbers:[],allowed_moves:['e4','e5'],engine:'stockfish'});
     say(t?('Baby says: '+t):'Baby did not answer or validator rejected her — templates stay on duty. Check llama-server is running and reachable.');};
-  const applyLabels=()=>{const L={fr:{Mood:'Humeur','Your level':'Ton niveau','Talk amount':'Quantité de discussion',Skin:'Thème',Language:'Langue'},
-    ru:{Mood:'Настроение','Your level':'Твой уровень','Talk amount':'Разговорчивость',Skin:'Тема',Language:'Язык'},
-    es:{Mood:'Ánimo','Your level':'Tu nivel','Talk amount':'Cantidad de charla',Skin:'Tema',Language:'Idioma'},
-    ka:{Mood:'განწყობა','Your level':'შენი დონე','Talk amount':'საუბრის რაოდენობა',Skin:'თემა',Language:'ენა'},
-    de:{Mood:'Stimmung','Your level':'Dein Niveau','Talk amount':'Gesprächigkeit',Skin:'Design',Language:'Sprache'}}[settings().lang];
-    if(!L)return;document.querySelectorAll('label').forEach(el=>{for(const[en,tr]of Object.entries(L))
-      if(el.textContent.trim().startsWith(en))el.childNodes[0].textContent=tr+' ';});};
-  $('lang').addEventListener('change',applyLabels);applyLabels();
+  $('lang').addEventListener('change',()=>applyLanguage(true));applyLanguage(false);
   render();
   say(T[settings().lang||'en'].hello);
   await sfInit();
