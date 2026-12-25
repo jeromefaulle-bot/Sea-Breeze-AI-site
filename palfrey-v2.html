@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Palfrey v2.9</title>
+<title>Palfrey v3.0</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d1517;color:#e8f0ee}
 body[data-skin="wood"]{background:#241a12;color:#f3e7d3}
@@ -76,7 +76,7 @@ label{margin:4px 0}
 [data-skin="winter"] .dark{background:#5b84b8;color:#ffffff}
 [data-skin="winter"] button.act{background:#5b84b8}
 </style></head><body data-skin="cyber">
-<header><h1>♞ Palfrey <small>v2.9 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
+<header><h1>♞ Palfrey <small>v3.0 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
 <p><strong>Your mood, your session</strong> — just talk, gentle, teach me, or real fight. <strong>Your talk, your rules</strong> — hints only when you ask, undo anytime, no shame, no streaks. Palfrey — chess at your pace, with an AI buddy that never pushes you.</p></header>
 <main>
 <section><div id="board"></div><p id="status"></p>
@@ -88,7 +88,7 @@ label{margin:4px 0}
 <label>Mood</label><select id="mood"><option value="gentle">Gentle game</option><option value="teach">Teach me</option><option value="fight">Real fight (quiet)</option><option value="talk">Just talk</option></select>
 <label>Your level</label><select id="level"><option value="newbie">Newbie</option><option value="intermediate">Intermediate</option><option value="strong">Strong</option></select>
 <label>Talk amount</label><select id="talk"><option value="chatty">Chatty</option><option value="occasional">Occasional</option><option value="silent">Silent</option></select>
-<label>Language <select id="lang"><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option><option value="es">Español</option><option value="de">Deutsch</option></select></label>
+<label>Language <select id="lang"><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option><option value="es">Español</option><option value="de">Deutsch</option><option value="ka">ქართული</option></select></label>
 <label>Play as</label><select id="side"><option value="w">White</option><option value="b">Black</option></select>
 <label>Skin</label><select id="skin"><option value="cyber">Cyber Knight</option><option value="wood">Wood &amp; Brass</option><option value="sea">Batumi Sea</option><option value="mountain">Mountain</option><option value="sunset">Sunset</option><option value="winter">Winter</option></select>
 <label>Knight strength ≈ <span id="eloVal">1100</span> (adapts gently after games)</label>
@@ -379,8 +379,8 @@ function uciToSan(fen,uci){
 function skillForElo(elo){return Math.max(0,Math.min(20,Math.round((elo-600)/75)));}
 
 
-/* ---------- Palfrey v2.9: languages, openings, mistake memory ---------- */
-const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German'};
+/* ---------- Palfrey v3.0: languages, openings, mistake memory ---------- */
+const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German',ka:'Georgian'};
 const T={
  en:{hello:'Hello, I am Palfrey, your knight — an AI companion, not a human. Play, learn, or just talk; I will never push you. Hints only when you ask.',
   good:m=>`Good move, ${m}.`,ok:m=>`${m}, that works.`,strong:m=>`${m}! That one I felt.`,
@@ -401,7 +401,11 @@ const T={
  de:{hello:'Hallo, ich bin Palfrey, dein Springer — ein KI-Begleiter, kein Mensch. Spiele, lerne oder rede einfach; ich dränge dich nie. Hinweise nur auf Wunsch.',
   good:m=>`Guter Zug, ${m}.`,ok:m=>`${m}, das geht.`,strong:m=>`${m}! Den habe ich gespürt.`,
   slip:(m,b)=>`Hmm, ${m} lässt etwas aus. Am besten war ${b}.`,ouch:(m,b)=>`Autsch — Vorsicht, Freund. Am besten war ${b}. Rückgängig ist da, ohne Scham.`,
-  opening:o=>`Das ist die Eröffnung: ${o}.`,again:c=>`Dieses Muster wieder: ${c}. Wir lernen es zusammen, sanft.`}};
+  opening:o=>`Das ist die Eröffnung: ${o}.`,again:c=>`Dieses Muster wieder: ${c}. Wir lernen es zusammen, sanft.`},
+ ka:{hello:'გამარჯობა, მე ვარ პალფრი, შენი მხედარი — AI კომპანიონი, არა ადამიანი. ითამაშე, ისწავლე ან უბრალოდ ისაუბრე; არასდროს დაგაძალებ. მინიშნება მხოლოდ როცა მთხოვ.',
+  good:m=>`კარგი სვლაა, ${m}.`,ok:m=>`${m}, მუშაობს.`,strong:m=>`${m}! ეს ვიგრძენი.`,
+  slip:(m,b)=>`ჰმ, ${m} ცოტას უშვებს. საუკეთესო იყო ${b}.`,ouch:(m,b)=>`აუ — ფრთხილად, მეგობარო. საუკეთესო იყო ${b}. დაბრუნება შეგიძლია, სირცხვილის გარეშე.`,
+  opening:o=>`ეს არის: ${o}.`,again:c=>`ეს ნიმუში ისევ: ${c}. ერთად ვსწავლობთ, ნაზად.`}};
 const OPENINGS={
  'e4 e5 Nf3 Nc6 Bb5':'Ruy Lopez','e4 e5 Nf3 Nc6 Bc4':'Italian Game',
  'e4 c5':'Sicilian Defence','e4 e6':'French Defence','e4 c6':'Caro-Kann Defence',
@@ -432,7 +436,8 @@ function mistakeNote(packet){
 const PIECE_T={fr:{pawn:'pion',knight:'cavalier',bishop:'fou',rook:'tour',queen:'dame',king:'roi'},
  ru:{pawn:'пешка',knight:'конь',bishop:'слон',rook:'ладья',queen:'ферзь',king:'король'},
  es:{pawn:'peón',knight:'caballo',bishop:'alfil',rook:'torre',queen:'dama',king:'rey'},
- de:{pawn:'Bauer',knight:'Springer',bishop:'Läufer',rook:'Turm',queen:'Dame',king:'König'}};
+ de:{pawn:'Bauer',knight:'Springer',bishop:'Läufer',rook:'Turm',queen:'Dame',king:'König'},
+ ka:{pawn:'პაიკი',knight:'მხედარი',bishop:'კუ',rook:'ეტლი',queen:'ლაზიერი',king:'მეფე'}};
 const PHRASE_T={
  fr:[['is attacked and undefended','est attaqué et n\'est pas défendu'],['is attacked by a cheaper piece','est attaqué par une pièce moins chère'],
   ['is pinned to the king','est cloué au roi'],['forks','fait une fourchette sur'],['captures the','prend'],
@@ -461,11 +466,18 @@ const PHRASE_T={
   ['your','dein'],['my','mein'],['Best was','Am besten war'],['Now I can play','Jetzt kann ich spielen'],
   ['I will likely answer','Ich antworte wahrscheinlich'],['equal','ausgeglichen'],['slightly better for you','leicht besser für dich'],
   ['better for you','besser für dich'],['slightly better for me','leicht besser für mich'],['better for me','besser für mich'],
-  ['develops knight','entwickelt den Springer'],['controls centre','kontrolliert das Zentrum'],['fights for the centre','kämpft ums Zentrum']]};
+  ['develops knight','entwickelt den Springer'],['controls centre','kontrolliert das Zentrum'],['fights for the centre','kämpft ums Zentrum']],
+ ka:[['is attacked and undefended','თავდასხმის ქვეშაა და დაუცველია'],['is attacked by a cheaper piece','უფრო იაფი ფიგურის თავდასხმის ქვეშაა'],
+  ['is pinned to the king','მეფესთან არის მიბმული'],['forks','ჩანგალია'],['captures the','იღებს'],
+  ['castles, king safer','როქი, მეფე უფრო უსაფრთხოა'],['checkmate','მატი'],['check','ქიში'],
+  ['your','შენი'],['my','ჩემი'],['Best was','საუკეთესო იყო'],['Now I can play','ახლა შემიძლია ვითამაშო'],
+  ['I will likely answer','ალბათ ვუპასუხებ'],['equal','თანაბარი'],['slightly better for you','ცოტა უკეთესია შენთვის'],
+  ['better for you','უკეთესია შენთვის'],['slightly better for me','ცოტა უკეთესია ჩემთვის'],['better for me','უკეთესია ჩემთვის'],
+  ['develops knight','მხედარს ავითარებს'],['controls centre','ცენტრს აკონტროლებს'],['fights for the centre','ცენტრისთვის იბრძვის']]};
 
-const FEM={fr:['queen','rook'],ru:['queen','rook','pawn'],es:['queen','rook'],de:['queen']};
+const FEM={fr:['queen','rook'],ru:['queen','rook','pawn'],es:['queen','rook'],de:['queen'],ka:[]};
 const POSS={fr:{your:['ton','ta'],my:['mon','ma']},ru:{your:['твой','твоя'],my:['мой','моя']},
- es:{your:['tu','tu'],my:['mi','mi']},de:{your:['dein','deine'],my:['mein','meine']}};
+ es:{your:['tu','tu'],my:['mi','mi']},de:{your:['dein','deine'],my:['mein','meine']},ka:{your:['შენი','შენი'],my:['ჩემი','ჩემი']}};
 function translateFact(text,lang){
   if(!text||lang==='en'||!PHRASE_T[lang])return text||'';
   let out=text;
@@ -477,7 +489,7 @@ function translateFact(text,lang){
   out=out.replace(/\bon ([a-h][1-8])\b/g,lang==='ru'?'на $1':lang==='de'?'auf $1':lang==='es'?'en $1':'en $1');
   if(lang==='fr')out=out.replace(/\b(dame|tour)( en [a-h][1-8]) est attaqué et n'est pas défendu\b/g,"$1$2 est attaquée et n'est pas défendue")
     .replace(/\b(dame|tour)( en [a-h][1-8]) est cloué\b/g,'$1$2 est clouée');
-  out=out.replace(/\band\b/g,lang==='fr'?'et':lang==='ru'?'и':lang==='es'?'y':'und');
+  out=out.replace(/\band\b/g,lang==='fr'?'et':lang==='ru'?'и':lang==='es'?'y':lang==='ka'?'და':'und');
   return out;}
 function translatedPacket(packet,lang){
   return{...packet,
@@ -549,7 +561,7 @@ function speakAloud(text){
     if(store.get('speakOn','')!=='1'||!window.speechSynthesis)return;
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text.replace(/[^\w\s.,!?'-]/g,''));
-    u.rate=0.98;u.pitch=0.9;u.lang={en:'en-GB',fr:'fr-FR',ru:'ru-RU',es:'es-ES',de:'de-DE'}[settings().lang||'en'];
+    u.rate=0.98;u.pitch=0.9;u.lang={en:'en-GB',fr:'fr-FR',ru:'ru-RU',es:'es-ES',de:'de-DE',ka:'ka-GE'}[settings().lang||'en'];
     const vs=speechSynthesis.getVoices();const v=vs[+store.get('voiceIdx','-1')]||vs.find(v=>v.lang&&v.lang.startsWith(settings().lang||'en'));
     if(v)u.voice=v;
     speechSynthesis.speak(u);
@@ -812,6 +824,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   const applyLabels=()=>{const L={fr:{Mood:'Humeur','Your level':'Ton niveau','Talk amount':'Quantité de discussion',Skin:'Thème',Language:'Langue'},
     ru:{Mood:'Настроение','Your level':'Твой уровень','Talk amount':'Разговорчивость',Skin:'Тема',Language:'Язык'},
     es:{Mood:'Ánimo','Your level':'Tu nivel','Talk amount':'Cantidad de charla',Skin:'Tema',Language:'Idioma'},
+    ka:{Mood:'განწყობა','Your level':'შენი დონე','Talk amount':'საუბრის რაოდენობა',Skin:'თემა',Language:'ენა'},
     de:{Mood:'Stimmung','Your level':'Dein Niveau','Talk amount':'Gesprächigkeit',Skin:'Design',Language:'Sprache'}}[settings().lang];
     if(!L)return;document.querySelectorAll('label').forEach(el=>{for(const[en,tr]of Object.entries(L))
       if(el.textContent.trim().startsWith(en))el.childNodes[0].textContent=tr+' ';});};
