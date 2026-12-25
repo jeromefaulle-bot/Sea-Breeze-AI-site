@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Palfrey — gentle AI chess companion. Your mood, your talk, no shame."><link rel="icon" href="palfrey-logo.png"><link rel="canonical" href="https://seabreezeai.ge/palfrey-v2.html"><meta property="og:title" content="Palfrey — chess at your pace"><meta property="og:description" content="Your mood. Your talk. No shame."><meta property="og:image" content="https://seabreezeai.ge/palfrey-moneyshot.jpg"><meta name="twitter:card" content="summary_large_image">
-<title>Palfrey v3.5.2</title>
+<title>Palfrey v3.5.3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d1517;color:#e8f0ee}
 body[data-skin="wood"]{background:#241a12;color:#f3e7d3}
@@ -81,7 +81,7 @@ main>section:first-child{max-height:calc(100vh - 105px);overflow-y:auto;padding-
 #board{width:min(100%,calc(100vh - 340px))}
 button.act{padding:8px 11px}
 @media(max-width:760px){main>section:first-child{max-height:none;overflow:visible}#board{width:min(100vw - 12px,52vh)}}
-/* three-column layout v3.5.2 */
+/* three-column layout v3.5.3 */
 main{grid-template-columns:190px minmax(430px,calc(100vh - 145px)) minmax(320px,390px);gap:14px;padding:8px 14px;justify-content:center}
 #actions{display:flex;flex-direction:column;gap:7px;max-height:calc(100vh - 115px);overflow-y:auto;padding-right:4px}
 #actions button.act{width:100%;margin:0;padding:11px 10px;text-align:left;font-size:15px}
@@ -91,7 +91,7 @@ main>section:last-child{max-height:calc(100vh - 115px)}
 @media(max-width:1100px){main{grid-template-columns:160px minmax(380px,1fr) 320px}}
 @media(max-width:760px){main{display:flex;flex-direction:column}#boardCol{order:1;max-height:none;overflow:visible}#actions{order:2;flex-direction:row;flex-wrap:wrap;max-height:none;overflow:visible}#actions button.act{width:auto;flex:1 1 42%}main>section:last-child{order:3;max-height:none}#board{width:min(100vw - 12px,54vh)}}
 </style></head><body data-skin="cyber">
-<header><h1>♞ Palfrey <small>v3.5.2 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
+<header><h1>♞ Palfrey <small>v3.5.3 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
 <p><strong>Your mood, your session</strong> — just talk, gentle, teach me, or real fight. <strong>Your talk, your rules</strong> — hints only when you ask, undo anytime, no shame, no streaks. Palfrey — chess at your pace, with an AI buddy that never pushes you.</p></header>
 <main>
 <nav id="actions" aria-label="Game actions"><button class="act" id="new">New game</button><button class="act" id="undo">Undo</button>
@@ -403,7 +403,7 @@ function uciToSan(fen,uci){
 function skillForElo(elo){return Math.max(0,Math.min(20,Math.round((elo-600)/75)));}
 
 
-/* ---------- Palfrey v3.5.2: languages, openings, mistake memory ---------- */
+/* ---------- Palfrey v3.5.3: languages, openings, mistake memory ---------- */
 const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German',ka:'Georgian'};
 const T={
  en:{hello:'Hello, I am Palfrey, your knight — an AI companion, not a human. Play, learn, or just talk; I will never push you. Hints only when you ask.',
@@ -592,12 +592,12 @@ function msg(k,...a){const d=MSG[settings().lang]||MSG.en;const v=d[k]||MSG.en[k
 function settings(){return{mood:$('mood').value,level:$('level').value,talk:$('talk').value,elo:+$('elo').value,skin:$('skin').value,side:($('side')?$('side').value:'w'),lang:($('lang')?$('lang').value:'en')};}
 
 const UI_T={
-en:{mood:'Mood',level:'Your level',talk:'Talk amount',lang:'Language',side:'Play as',skin:'Skin',strength:'Knight strength',new:'New game',undo:'Undo',hint:'Hint (only if you ask)',resign:'Stop here',review:'Review game',puzzle:'Puzzle',opening:'Opening trainer',exportData:'Export my data',deleteData:'Delete my data',feedback:'Feedback',send:'Send',babyTest:'Test baby voice',yourMove:'Your move.',thinking:'Palfrey is thinking…',checkmate:'Checkmate.',draw:'Draw.',talkPlaceholder:'Talk to Palfrey… (try: hint, joke, tired)'},
-fr:{mood:'Humeur',level:'Ton niveau',talk:'Quantité de discussion',lang:'Langue',side:'Jouer avec',skin:'Thème',strength:'Force du cavalier',new:'Nouvelle partie',undo:'Annuler',hint:'Indice (seulement si tu demandes)',resign:'Arrêter ici',review:'Revoir la partie',puzzle:'Problème',opening:'Entraîneur d’ouvertures',exportData:'Exporter mes données',deleteData:'Supprimer mes données',feedback:'Avis',send:'Envoyer',babyTest:'Tester la voix bébé',yourMove:'À toi de jouer.',thinking:'Palfrey réfléchit…',checkmate:'Échec et mat.',draw:'Partie nulle.',talkPlaceholder:'Parle à Palfrey… (indice, blague, fatigué)'},
-ru:{mood:'Настроение',level:'Твой уровень',talk:'Разговорчивость',lang:'Язык',side:'Играть за',skin:'Тема',strength:'Сила коня',new:'Новая партия',undo:'Отменить',hint:'Подсказка (только по просьбе)',resign:'Остановиться',review:'Обзор партии',puzzle:'Задача',opening:'Тренер дебютов',exportData:'Экспорт моих данных',deleteData:'Удалить мои данные',feedback:'Отзыв',send:'Отправить',babyTest:'Проверить голос малышки',yourMove:'Твой ход.',thinking:'Палфри думает…',checkmate:'Мат.',draw:'Ничья.',talkPlaceholder:'Поговори с Палфри…'},
-es:{mood:'Ánimo',level:'Tu nivel',talk:'Cantidad de charla',lang:'Idioma',side:'Jugar con',skin:'Tema',strength:'Fuerza del caballo',new:'Nueva partida',undo:'Deshacer',hint:'Pista (solo si la pides)',resign:'Parar aquí',review:'Revisar partida',puzzle:'Problema',opening:'Entrenador de aperturas',exportData:'Exportar mis datos',deleteData:'Borrar mis datos',feedback:'Opinión',send:'Enviar',babyTest:'Probar voz bebé',yourMove:'Tu jugada.',thinking:'Palfrey piensa…',checkmate:'Jaque mate.',draw:'Tablas.',talkPlaceholder:'Habla con Palfrey…'},
-de:{mood:'Stimmung',level:'Dein Niveau',talk:'Gesprächigkeit',lang:'Sprache',side:'Spielen als',skin:'Design',strength:'Springer-Stärke',new:'Neues Spiel',undo:'Rückgängig',hint:'Hinweis (nur auf Wunsch)',resign:'Hier stoppen',review:'Spiel ansehen',puzzle:'Aufgabe',opening:'Eröffnungstrainer',exportData:'Meine Daten exportieren',deleteData:'Meine Daten löschen',feedback:'Feedback',send:'Senden',babyTest:'Baby-Stimme testen',yourMove:'Du bist am Zug.',thinking:'Palfrey denkt nach…',checkmate:'Schachmatt.',draw:'Remis.',talkPlaceholder:'Sprich mit Palfrey…'},
-ka:{mood:'განწყობა',level:'შენი დონე',talk:'საუბრის რაოდენობა',lang:'ენა',side:'ითამაშე',skin:'თემა',strength:'მხედრის ძალა',new:'ახალი თამაში',undo:'დაბრუნება',hint:'მინიშნება (მხოლოდ მოთხოვნით)',resign:'აქ გაჩერება',review:'თამაშის მიმოხილვა',puzzle:'ამოცანა',opening:'დებიუტის ტრენერი',exportData:'ჩემი მონაცემების ექსპორტი',deleteData:'ჩემი მონაცემების წაშლა',feedback:'უკუკავშირი',send:'გაგზავნა',babyTest:'ბეიბი ხმის ტესტი',yourMove:'შენი სვლაა.',thinking:'პალფრი ფიქრობს…',checkmate:'მატი.',draw:'ყაიმი.',talkPlaceholder:'ესაუბრე პალფრის…'}};
+en:{drawBtn:'Offer draw',rematch:'Rematch',replay:'Replay hard moment',drill:'Drill my pattern',mood:'Mood',level:'Your level',talk:'Talk amount',lang:'Language',side:'Play as',skin:'Skin',strength:'Knight strength',new:'New game',undo:'Undo',hint:'Hint (only if you ask)',resign:'Stop here',review:'Review game',puzzle:'Puzzle',opening:'Opening trainer',exportData:'Export my data',deleteData:'Delete my data',feedback:'Feedback',send:'Send',babyTest:'Test baby voice',yourMove:'Your move.',thinking:'Palfrey is thinking…',checkmate:'Checkmate.',draw:'Draw.',talkPlaceholder:'Talk to Palfrey… (try: hint, joke, tired)'},
+fr:{drawBtn:'Proposer nulle',rematch:'Revanche',replay:'Rejouer le moment dur',drill:'Travailler mon motif',mood:'Humeur',level:'Ton niveau',talk:'Quantité de discussion',lang:'Langue',side:'Jouer avec',skin:'Thème',strength:'Force du cavalier',new:'Nouvelle partie',undo:'Annuler',hint:'Indice (seulement si tu demandes)',resign:'Arrêter ici',review:'Revoir la partie',puzzle:'Problème',opening:'Entraîneur d’ouvertures',exportData:'Exporter mes données',deleteData:'Supprimer mes données',feedback:'Avis',send:'Envoyer',babyTest:'Tester la voix bébé',yourMove:'À toi de jouer.',thinking:'Palfrey réfléchit…',checkmate:'Échec et mat.',draw:'Partie nulle.',talkPlaceholder:'Parle à Palfrey… (indice, blague, fatigué)'},
+ru:{drawBtn:'Предложить ничью',rematch:'Реванш',replay:'Повторить трудный момент',drill:'Тренировать мой шаблон',mood:'Настроение',level:'Твой уровень',talk:'Разговорчивость',lang:'Язык',side:'Играть за',skin:'Тема',strength:'Сила коня',new:'Новая партия',undo:'Отменить',hint:'Подсказка (только по просьбе)',resign:'Остановиться',review:'Обзор партии',puzzle:'Задача',opening:'Тренер дебютов',exportData:'Экспорт моих данных',deleteData:'Удалить мои данные',feedback:'Отзыв',send:'Отправить',babyTest:'Проверить голос малышки',yourMove:'Твой ход.',thinking:'Палфри думает…',checkmate:'Мат.',draw:'Ничья.',talkPlaceholder:'Поговори с Палфри…'},
+es:{drawBtn:'Ofrecer tablas',rematch:'Revancha',replay:'Repetir momento duro',drill:'Practicar mi patrón',mood:'Ánimo',level:'Tu nivel',talk:'Cantidad de charla',lang:'Idioma',side:'Jugar con',skin:'Tema',strength:'Fuerza del caballo',new:'Nueva partida',undo:'Deshacer',hint:'Pista (solo si la pides)',resign:'Parar aquí',review:'Revisar partida',puzzle:'Problema',opening:'Entrenador de aperturas',exportData:'Exportar mis datos',deleteData:'Borrar mis datos',feedback:'Opinión',send:'Enviar',babyTest:'Probar voz bebé',yourMove:'Tu jugada.',thinking:'Palfrey piensa…',checkmate:'Jaque mate.',draw:'Tablas.',talkPlaceholder:'Habla con Palfrey…'},
+de:{drawBtn:'Remis anbieten',rematch:'Revanche',replay:'Schweren Moment wiederholen',drill:'Mein Muster üben',mood:'Stimmung',level:'Dein Niveau',talk:'Gesprächigkeit',lang:'Sprache',side:'Spielen als',skin:'Design',strength:'Springer-Stärke',new:'Neues Spiel',undo:'Rückgängig',hint:'Hinweis (nur auf Wunsch)',resign:'Hier stoppen',review:'Spiel ansehen',puzzle:'Aufgabe',opening:'Eröffnungstrainer',exportData:'Meine Daten exportieren',deleteData:'Meine Daten löschen',feedback:'Feedback',send:'Senden',babyTest:'Baby-Stimme testen',yourMove:'Du bist am Zug.',thinking:'Palfrey denkt nach…',checkmate:'Schachmatt.',draw:'Remis.',talkPlaceholder:'Sprich mit Palfrey…'},
+ka:{drawBtn:'ფრის შეთავაზება',rematch:'რევანში',replay:'რთული მომენტის გამეორება',drill:'ჩემი ნიმუშის ვარჯიში',mood:'განწყობა',level:'შენი დონე',talk:'საუბრის რაოდენობა',lang:'ენა',side:'ითამაშე',skin:'თემა',strength:'მხედრის ძალა',new:'ახალი თამაში',undo:'დაბრუნება',hint:'მინიშნება (მხოლოდ მოთხოვნით)',resign:'აქ გაჩერება',review:'თამაშის მიმოხილვა',puzzle:'ამოცანა',opening:'დებიუტის ტრენერი',exportData:'ჩემი მონაცემების ექსპორტი',deleteData:'ჩემი მონაცემების წაშლა',feedback:'უკუკავშირი',send:'გაგზავნა',babyTest:'ბეიბი ხმის ტესტი',yourMove:'შენი სვლაა.',thinking:'პალფრი ფიქრობს…',checkmate:'მატი.',draw:'ყაიმი.',talkPlaceholder:'ესაუბრე პალფრის…'}};
 const OPTION_T={
 en:{gentle:'Gentle game',teach:'Teach me',fight:'Real fight (quiet)',talk:'Just talk',newbie:'Newbie',intermediate:'Intermediate',strong:'Strong',chatty:'Chatty',occasional:'Occasional',silent:'Silent',w:'White',b:'Black'},
 fr:{gentle:'Partie douce',teach:'Apprends-moi',fight:'Vrai combat (calme)',talk:'Simple discussion',newbie:'Débutant',intermediate:'Intermédiaire',strong:'Fort',chatty:'Bavard',occasional:'Parfois',silent:'Silencieux',w:'Blancs',b:'Noirs'},
@@ -611,7 +611,7 @@ function applyLanguage(greet=false){
   for(const[id,text]of Object.entries(labels))if($(id))$(id).textContent=text;
   if($('labelLang'))$('labelLang').childNodes[0].textContent=ui.lang+' ';
   if($('labelStrength'))$('labelStrength').childNodes[0].textContent=ui.strength+' ≈ ';
-  for(const id of['new','undo','hint','resign','review','puzzle','opening','exportData','deleteData','feedback','send','babyTest'])if($(id))$(id).textContent=ui[id];
+  for(const id of['new','undo','hint','resign','review','puzzle','opening','exportData','deleteData','feedback','send','babyTest','rematch','replay','drill'])if($(id))$(id).textContent=ui[id];if($('draw'))$('draw').textContent=ui.drawBtn;
   $('input').placeholder=ui.talkPlaceholder;
   const opts=OPTION_T[lang]||{};
   document.querySelectorAll('option').forEach(o=>{if(opts[o.value])o.textContent=opts[o.value];});
@@ -869,7 +869,7 @@ function deleteData(){
 }
 
 function feedback(){
-  const body=encodeURIComponent('Palfrey feedback\nVersion: v3.5.2\nLanguage: '+settings().lang+'\nMood: '+settings().mood+'\nSkin: '+settings().skin+'\n\nWhat I liked:\n\nWhat to fix:\n\nFeature wish:\n');
+  const body=encodeURIComponent('Palfrey feedback\nVersion: v3.5.3\nLanguage: '+settings().lang+'\nMood: '+settings().mood+'\nSkin: '+settings().skin+'\n\nWhat I liked:\n\nWhat to fix:\n\nFeature wish:\n');
   location.href='mailto:jeromefaulle@gmail.com?subject='+encodeURIComponent('Palfrey feedback')+'&body='+body;
   say(msg('feedback'));
 }
