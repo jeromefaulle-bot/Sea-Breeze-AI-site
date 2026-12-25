@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Palfrey v2.6</title>
+<title>Palfrey v2.7</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d1517;color:#e8f0ee}
 body[data-skin="wood"]{background:#241a12;color:#f3e7d3}
@@ -76,19 +76,20 @@ label{margin:4px 0}
 [data-skin="winter"] .dark{background:#5b84b8;color:#ffffff}
 [data-skin="winter"] button.act{background:#5b84b8}
 </style></head><body data-skin="cyber">
-<header><h1>♞ Palfrey <small>v2.6 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
+<header><h1>♞ Palfrey <small>v2.7 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
 <p><strong>Your mood, your session</strong> — just talk, gentle, teach me, or real fight. <strong>Your talk, your rules</strong> — hints only when you ask, undo anytime, no shame, no streaks. Palfrey — chess at your pace, with an AI buddy that never pushes you.</p></header>
 <main>
 <section><div id="board"></div><p id="status"></p>
 <div><button class="act" id="new">New game</button><button class="act" id="undo">Undo</button>
 <button class="act" id="hint">Hint (only if you ask)</button><button class="act" id="resign">Stop here</button><button class="act" id="review">Review game</button></div>
-<p><small>Tap a piece, tap a square. Promotion is auto-queen for now. You play White.</small></p></section>
+<p><small>Tap a piece, tap a square. Promotion is auto-queen for now. Choose White or Black, board flips. New game applies side.</small></p></section>
 <section>
 <div class="panel">
 <label>Mood</label><select id="mood"><option value="gentle">Gentle game</option><option value="teach">Teach me</option><option value="fight">Real fight (quiet)</option><option value="talk">Just talk</option></select>
 <label>Your level</label><select id="level"><option value="newbie">Newbie</option><option value="intermediate">Intermediate</option><option value="strong">Strong</option></select>
 <label>Talk amount</label><select id="talk"><option value="chatty">Chatty</option><option value="occasional">Occasional</option><option value="silent">Silent</option></select>
 <label>Language <select id="lang"><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option><option value="es">Español</option><option value="de">Deutsch</option></select></label>
+<label>Play as</label><select id="side"><option value="w">White</option><option value="b">Black</option></select>
 <label>Skin</label><select id="skin"><option value="cyber">Cyber Knight</option><option value="wood">Wood &amp; Brass</option><option value="sea">Batumi Sea</option><option value="mountain">Mountain</option><option value="sunset">Sunset</option><option value="winter">Winter</option></select>
 <label>Knight strength ≈ <span id="eloVal">1100</span> (adapts gently after games)</label>
 <input type="range" id="elo" min="600" max="2100" step="50" style="width:100%">
@@ -167,6 +168,7 @@ var La=[YJ,Jk,Kk,gc,Nk,Yc,Zc,_c,Oc,Uc,Jh,Mk,$k,al,cl,dl,sm,ym,Em,Fm,Km,Lm,hp,op,
 /* Knight Companion v0 — demo engine placeholder (NOT Stockfish yet).
    Stockfish will plug in as a separate UCI worker (GPLv3 route, see plan).
    Chess rules: chess.js 0.10.3, BSD-2-Clause, (c) Jeff Hlywa. */
+let playerColor='w';
 const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
 const PST={p:[0,0,0,0,0,0,0,0,5,10,10,-20,-20,10,10,5,5,-5,-10,0,0,-10,-5,5,0,0,0,20,20,0,0,0,5,5,10,25,25,10,5,5,10,10,20,30,30,20,10,10,50,50,50,50,50,50,50,50,0,0,0,0,0,0,0,0],
 n:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,5,5,0,-20,-40,-30,5,10,15,15,10,5,-30,-30,0,15,20,20,15,0,-30,-30,5,15,20,20,15,5,-30,-30,0,10,15,15,10,0,-30,-40,-20,0,0,0,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
@@ -282,7 +284,7 @@ function conceptsFor(game,mv){
   const tf='abcdefgh'.indexOf(mv.to[0]),tr=8-(+mv.to[1]);
   const moved=board[tr][tf];
   for(const me of['w','b']){
-    const foe=me==='w'?'b':'w',who=me==='w'?'your':'my';
+    const foe=me==='w'?'b':'w',who=me===playerColor?'your':'my';
     for(let r=0;r<8;r++)for(let f=0;f<8;f++){
       const pc=board[r][f];
       if(!pc||pc.color!==me||pc.type==='k'||CVAL[pc.type]<320)continue;
@@ -377,7 +379,7 @@ function uciToSan(fen,uci){
 function skillForElo(elo){return Math.max(0,Math.min(20,Math.round((elo-600)/75)));}
 
 
-/* ---------- Palfrey v2.6: languages, openings, mistake memory ---------- */
+/* ---------- Palfrey v2.7: languages, openings, mistake memory ---------- */
 const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German'};
 const T={
  en:{hello:'Hello, I am Palfrey, your knight — an AI companion, not a human. Play, learn, or just talk; I will never push you. Hints only when you ask.',
@@ -541,7 +543,7 @@ if(typeof document!=='undefined'){
 const GLYPH={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
 let game=new Chess(), selected=null, busy=false, lastPacket=null;
 const $=id=>document.getElementById(id);
-function settings(){return{mood:$('mood').value,level:$('level').value,talk:$('talk').value,elo:+$('elo').value,skin:$('skin').value,lang:($('lang')?$('lang').value:'en')};}
+function settings(){return{mood:$('mood').value,level:$('level').value,talk:$('talk').value,elo:+$('elo').value,skin:$('skin').value,side:($('side')?$('side').value:'w'),lang:($('lang')?$('lang').value:'en')};}
 function speakAloud(text){
   try{
     if(store.get('speakOn','')!=='1'||!window.speechSynthesis)return;
@@ -562,19 +564,21 @@ function render(){
   const b=game.board(),legal=selected?game.moves({square:selected,verbose:true}):[];
   const targets=new Set(legal.map(m=>m.to));
   $('board').innerHTML='';
+  const flip=playerColor==='b';
   for(let r=0;r<8;r++)for(let f=0;f<8;f++){
-    const sq='abcdefgh'[f]+(8-r),pc=b[r][f];
+    const br=flip?7-r:r,bf=flip?7-f:f;
+    const sq='abcdefgh'[bf]+(8-br),pc=b[br][bf];
     const d=document.createElement('button');
-    d.className='sq '+(((r+f)%2)?'dark':'light')+(selected===sq?' sel':'')+(targets.has(sq)?' target':'')+(pc?' pc-'+pc.color:'');
+    d.className='sq '+(((br+bf)%2)?'dark':'light')+(selected===sq?' sel':'')+(targets.has(sq)?' target':'')+(pc?' pc-'+pc.color:'');
     d.textContent=pc?GLYPH[pc.color][pc.type]:'';
     d.setAttribute('aria-label',sq+(pc?' '+pc.color+' '+pc.type:''));
     d.onclick=()=>tap(sq);$('board').appendChild(d);}
   $('status').textContent=game.in_checkmate()?'Checkmate.':game.in_draw()?'Draw.':
-    busy?'Palfrey is thinking…':game.turn()==='w'?'Your move.':'Palfrey is thinking…';
+    busy?'Palfrey is thinking…':game.turn()===playerColor?'Your move.':'Palfrey is thinking…';
   document.body.dataset.skin=settings().skin;
 }
 async function tap(sq){
-  if(busy||game.turn()!=='w'||game.game_over())return;
+  if(busy||game.turn()!==playerColor||game.game_over())return;
   if(selected){
     const fenBefore=game.fen();
     const probe=new Chess(fenBefore);
@@ -590,7 +594,7 @@ async function tap(sq){
     return;
   }
   const pc=game.get(sq);
-  selected=(pc&&pc.color==='w')?sq:null;render();
+  selected=(pc&&pc.color===playerColor)?sq:null;render();
 }
 function companionLine(packet){
   const{mood,level,talk,lang}=settings();
@@ -638,10 +642,10 @@ async function afterPlayerMove(mv,beforeBest,bestSan){
     const a=await sfSearch(fenAfter,{skill:20,multipv:1,movetime:200});
     if(a&&a.lines.length){after=a.lines[0].score;afterPv=pvToSan(fenAfter,a.lines[0].pv,4);}}
   if(after===null)after=evaluate(game);
-  let g=gradePlayerMove(beforeBest,after,true);
+  let g=gradePlayerMove(beforeBest,after,playerColor==='w');
   if(mv.san===bestSan)g={quality:'excellent',loss:0}; // played engine's best: never a slip (search noise)
   const packet={player_move:mv.san,best_move:bestSan,knight_move:null,
-    quality:g.quality,eval_band:evalBand(after),tags:tagsFor(mv),
+    quality:g.quality,eval_band:evalBand(playerColor==='w'?after:-after),tags:tagsFor(mv),
     level:settings().level,mood:settings().mood,lang:settings().lang,allowed_numbers:[],
     concepts:conceptsFor(game,mv),
     allowed_moves:[...afterPv,...conceptsFor(game,mv).join(' ').match(/\b[a-h][1-8]\b/g)||[]],
@@ -687,16 +691,26 @@ function showReview(){
 }
 function finish(packet){
   busy=false;render();
-  if(game.in_checkmate())say(game.turn()==='w'?'Checkmate — my game this time. Rematch only if you feel like it.':'Checkmate, you win. Beautifully done.');
+  if(game.in_checkmate())say(game.turn()===playerColor?'Checkmate — my game this time. Rematch only if you feel like it.':'Checkmate, you win. Beautifully done.');
   else say('Drawn. A fair ending, friend.');
   let elo=settings().elo;
-  if(game.in_checkmate())elo+=game.turn()==='w'?-50:50;
+  if(game.in_checkmate())elo+=game.turn()===playerColor?-50:50;
   elo=Math.max(600,Math.min(2100,elo));$('elo').value=elo;$('eloVal').textContent=elo;
   store.set('elo',elo);
   if(packet)showPacket(packet);
 }
+
+async function knightFirst(){
+  busy=true;render();
+  let km=null;
+  if(sfOk){const o=await sfSearch(game.fen(),{skill:skillForElo(settings().elo),multipv:1,movetime:300});
+    if(o&&o.bestmove&&o.bestmove!=='(none)')km=game.move({from:o.bestmove.slice(0,2),to:o.bestmove.slice(2,4),promotion:o.bestmove[4]||'q'});}
+  if(!km){const pick=pickOpponentMove(game,settings().elo);if(pick)km=game.move(pick.move);}
+  busy=false;render();
+  say(km?`You play Black. I start: ${km.san}. Your move, friend.`:'You play Black. Your move, friend.');
+}
 async function hint(){
-  if(busy||game.turn()!=='w'||game.game_over())return;
+  if(busy||game.turn()!==playerColor||game.game_over())return;
   busy=true;render();
   let sans=null;
   if(sfOk){const a=await sfSearch(game.fen(),{skill:20,multipv:3,movetime:400});
@@ -718,12 +732,13 @@ async function chatReply(text){
 window.addEventListener('error',e=>{try{say('Ouch, I stumbled: '+e.message+' — screenshot this to HQ, buddy.');busy=false;render();}catch(_){}});
 window.addEventListener('unhandledrejection',e=>{try{say('Ouch, I stumbled: '+(e.reason&&e.reason.message||e.reason)+' — screenshot this to HQ, buddy.');busy=false;render();}catch(_){}});
 document.addEventListener('DOMContentLoaded',async()=>{
-  for(const id of['mood','level','talk','skin','lang']){const v=store.get(id,'');if(v)$(id).value=v;
+  for(const id of['mood','level','talk','skin','lang','side']){const v=store.get(id,'');if(v)$(id).value=v;
     $(id).onchange=()=>{store.set(id,$(id).value);render();};}
   $('elo').value=store.get('elo','1100');$('eloVal').textContent=$('elo').value;
   $('elo').oninput=()=>{$('eloVal').textContent=$('elo').value;store.set('elo',$('elo').value);};
-  $('new').onclick=()=>{reviewLog=[];game=new Chess();selected=null;busy=false;render();
-    say('New game, your move. Mood and talk level are yours to change any time.');};
+  $('new').onclick=()=>{reviewLog=[];playerColor=settings().side;game=new Chess();selected=null;busy=false;render();
+    if(playerColor==='b')knightFirst();
+    else say('New game, your move. Mood and talk level are yours to change any time.');};
   $('undo').onclick=()=>{if(busy)return;game.undo();game.undo();selected=null;render();
     say('Taken back, no questions asked.');};
   $('hint').onclick=hint;
