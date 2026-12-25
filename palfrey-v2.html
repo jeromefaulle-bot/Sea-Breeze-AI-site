@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Palfrey v2.7</title>
+<title>Palfrey v2.8</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d1517;color:#e8f0ee}
 body[data-skin="wood"]{background:#241a12;color:#f3e7d3}
@@ -76,12 +76,12 @@ label{margin:4px 0}
 [data-skin="winter"] .dark{background:#5b84b8;color:#ffffff}
 [data-skin="winter"] button.act{background:#5b84b8}
 </style></head><body data-skin="cyber">
-<header><h1>♞ Palfrey <small>v2.7 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
+<header><h1>♞ Palfrey <small>v2.8 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
 <p><strong>Your mood, your session</strong> — just talk, gentle, teach me, or real fight. <strong>Your talk, your rules</strong> — hints only when you ask, undo anytime, no shame, no streaks. Palfrey — chess at your pace, with an AI buddy that never pushes you.</p></header>
 <main>
 <section><div id="board"></div><p id="status"></p>
 <div><button class="act" id="new">New game</button><button class="act" id="undo">Undo</button>
-<button class="act" id="hint">Hint (only if you ask)</button><button class="act" id="resign">Stop here</button><button class="act" id="review">Review game</button></div>
+<button class="act" id="hint">Hint (only if you ask)</button><button class="act" id="resign">Stop here</button><button class="act" id="review">Review game</button><button class="act" id="puzzle">Puzzle</button></div>
 <p><small>Tap a piece, tap a square. Promotion is auto-queen for now. Choose White or Black, board flips. New game applies side.</small></p></section>
 <section>
 <div class="panel">
@@ -379,7 +379,7 @@ function uciToSan(fen,uci){
 function skillForElo(elo){return Math.max(0,Math.min(20,Math.round((elo-600)/75)));}
 
 
-/* ---------- Palfrey v2.7: languages, openings, mistake memory ---------- */
+/* ---------- Palfrey v2.8: languages, openings, mistake memory ---------- */
 const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German'};
 const T={
  en:{hello:'Hello, I am Palfrey, your knight — an AI companion, not a human. Play, learn, or just talk; I will never push you. Hints only when you ask.',
@@ -578,6 +578,12 @@ function render(){
   document.body.dataset.skin=settings().skin;
 }
 async function tap(sq){
+  if(puzzle&&selected){
+    const uci=selected+sq;
+    if(uci!==puzzle.sol){selected=null;render();say('Not that one, friend. Look again — '+puzzle.theme+'.');return;}
+    const mv=game.move({from:selected,to:sq,promotion:'q'});selected=null;puzzle=null;render();
+    say('Solved: '+mv.san+'. Beautiful. Puzzle button for another, New game for a full game.');return;
+  }
   if(busy||game.turn()!==playerColor||game.game_over())return;
   if(selected){
     const fenBefore=game.fen();
@@ -677,6 +683,20 @@ function showPacket(p){
    '\nvalidator: '+(validateReply(companionLine(p)||'',p).ok?'pass':'—');
 }
 
+
+const PUZZLES=[
+ {fen:'6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1',sol:'e1e8',theme:'Back-rank mate in 1'},
+ {fen:'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1',sol:'h5f7',theme:'Mate in 1, weak f7'},
+ {fen:'7k/5Q2/7K/8/8/8/8/8 w - - 0 1',sol:'f7g7',theme:'Queen mate in 1'},
+ {fen:'4k3/8/8/3q4/8/8/5PPP/3R2K1 w - - 0 1',sol:'d1d5',theme:'Win the hanging queen'},
+ {fen:'3r3k/8/8/4N3/8/8/5PPP/6K1 w - - 0 1',sol:'e5f7',theme:'Knight fork: king and rook'},
+ {fen:'6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1',sol:'d1d8',theme:'Queen back-rank mate'}];
+let puzzle=null,puzzleIdx=0;
+function startPuzzle(){
+  puzzle=PUZZLES[puzzleIdx%PUZZLES.length];puzzleIdx++;
+  playerColor='w';game=new Chess(puzzle.fen);selected=null;busy=false;reviewLog=[];render();
+  say('Puzzle: '+puzzle.theme+'. White to move. Take your time, hint button helps, no shame.');
+}
 let reviewLog=[];
 function showReview(){
   if(!reviewLog.length){say('No moves yet to review, friend. Play a little, then ask me.');return;}
@@ -710,6 +730,7 @@ async function knightFirst(){
   say(km?`You play Black. I start: ${km.san}. Your move, friend.`:'You play Black. Your move, friend.');
 }
 async function hint(){
+  if(puzzle){say('Since you ask: start from '+puzzle.sol.slice(0,2)+'. The rest is yours.');return;}
   if(busy||game.turn()!==playerColor||game.game_over())return;
   busy=true;render();
   let sans=null;
@@ -736,13 +757,13 @@ document.addEventListener('DOMContentLoaded',async()=>{
     $(id).onchange=()=>{store.set(id,$(id).value);render();};}
   $('elo').value=store.get('elo','1100');$('eloVal').textContent=$('elo').value;
   $('elo').oninput=()=>{$('eloVal').textContent=$('elo').value;store.set('elo',$('elo').value);};
-  $('new').onclick=()=>{reviewLog=[];playerColor=settings().side;game=new Chess();selected=null;busy=false;render();
+  $('new').onclick=()=>{puzzle=null;reviewLog=[];playerColor=settings().side;game=new Chess();selected=null;busy=false;render();
     if(playerColor==='b')knightFirst();
     else say('New game, your move. Mood and talk level are yours to change any time.');};
   $('undo').onclick=()=>{if(busy)return;game.undo();game.undo();selected=null;render();
     say('Taken back, no questions asked.');};
   $('hint').onclick=hint;
-  $('review').onclick=showReview;$('resign').onclick=()=>{say('We stop here then. Thank you for the game — no score kept against you.');game=new Chess();render();};
+  $('review').onclick=showReview;$('puzzle').onclick=startPuzzle;$('resign').onclick=()=>{say('We stop here then. Thank you for the game — no score kept against you.');game=new Chess();render();};
   $('send').onclick=()=>{const v=$('input').value.trim();if(!v)return;
     say(v,'player');$('input').value='';chatReply(v);};
   $('input').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
