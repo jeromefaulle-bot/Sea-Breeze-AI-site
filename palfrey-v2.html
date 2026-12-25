@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Palfrey v3.0</title>
+<title>Palfrey v3.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d1517;color:#e8f0ee}
 body[data-skin="wood"]{background:#241a12;color:#f3e7d3}
@@ -76,12 +76,12 @@ label{margin:4px 0}
 [data-skin="winter"] .dark{background:#5b84b8;color:#ffffff}
 [data-skin="winter"] button.act{background:#5b84b8}
 </style></head><body data-skin="cyber">
-<header><h1>♞ Palfrey <small>v3.0 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
+<header><h1>♞ Palfrey <small>v3.1 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
 <p><strong>Your mood, your session</strong> — just talk, gentle, teach me, or real fight. <strong>Your talk, your rules</strong> — hints only when you ask, undo anytime, no shame, no streaks. Palfrey — chess at your pace, with an AI buddy that never pushes you.</p></header>
 <main>
 <section><div id="board"></div><p id="status"></p>
 <div><button class="act" id="new">New game</button><button class="act" id="undo">Undo</button>
-<button class="act" id="hint">Hint (only if you ask)</button><button class="act" id="resign">Stop here</button><button class="act" id="review">Review game</button><button class="act" id="puzzle">Puzzle</button><button class="act" id="opening">Opening trainer</button></div>
+<button class="act" id="hint">Hint (only if you ask)</button><button class="act" id="resign">Stop here</button><button class="act" id="review">Review game</button><button class="act" id="puzzle">Puzzle</button><button class="act" id="opening">Opening trainer</button><button class="act" id="exportData">Export my data</button><button class="act" id="deleteData">Delete my data</button></div>
 <p><small>Tap a piece, tap a square. Promotion is auto-queen for now. Choose White or Black, board flips. New game applies side.</small></p></section>
 <section>
 <div class="panel">
@@ -379,7 +379,7 @@ function uciToSan(fen,uci){
 function skillForElo(elo){return Math.max(0,Math.min(20,Math.round((elo-600)/75)));}
 
 
-/* ---------- Palfrey v3.0: languages, openings, mistake memory ---------- */
+/* ---------- Palfrey v3.1: languages, openings, mistake memory ---------- */
 const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German',ka:'Georgian'};
 const T={
  en:{hello:'Hello, I am Palfrey, your knight — an AI companion, not a human. Play, learn, or just talk; I will never push you. Hints only when you ask.',
@@ -741,6 +741,23 @@ function showReview(){
   best.forEach(r=>{out+=` ${r.move} was excellent.`;});
   say(out);
 }
+
+function exportData(){
+  const data={exported:new Date().toISOString(),settings:{},mistakes:null,review:reviewLog,game_pgn:game.pgn()};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+    if(k&&k.startsWith('kc-'))data.settings[k]=localStorage.getItem(k);}
+  try{data.mistakes=JSON.parse(localStorage.getItem('kc-mistakes')||'null');}catch(e){}
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='palfrey-my-data.json';a.click();URL.revokeObjectURL(a.href);
+  say('Your data exported as palfrey-my-data.json. It was only on this device.');
+}
+function deleteData(){
+  if(!confirm('Delete all Palfrey data on this device? Settings, mistake memory, review. Game stays on board.'))return;
+  const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('kc-'))keys.push(k);}
+  keys.forEach(k=>localStorage.removeItem(k));reviewLog=[];
+  say('Deleted. Palfrey forgot your settings and mistake patterns on this device. Fresh start, no shame.');
+}
 function finish(packet){
   busy=false;render();
   if(game.in_checkmate())say(game.turn()===playerColor?'Checkmate — my game this time. Rematch only if you feel like it.':'Checkmate, you win. Beautifully done.');
@@ -796,7 +813,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   $('undo').onclick=()=>{if(busy)return;game.undo();game.undo();selected=null;render();
     say('Taken back, no questions asked.');};
   $('hint').onclick=hint;
-  $('review').onclick=showReview;$('puzzle').onclick=startPuzzle;$('opening').onclick=startTrainer;$('resign').onclick=()=>{say('We stop here then. Thank you for the game — no score kept against you.');game=new Chess();render();};
+  $('review').onclick=showReview;$('puzzle').onclick=startPuzzle;$('opening').onclick=startTrainer;$('exportData').onclick=exportData;$('deleteData').onclick=deleteData;$('resign').onclick=()=>{say('We stop here then. Thank you for the game — no score kept against you.');game=new Chess();render();};
   $('send').onclick=()=>{const v=$('input').value.trim();if(!v)return;
     say(v,'player');$('input').value='';chatReply(v);};
   $('input').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
