@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Palfrey v2.4</title>
+<title>Palfrey v2.5</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d1517;color:#e8f0ee}
 body[data-skin="wood"]{background:#241a12;color:#f3e7d3}
@@ -58,6 +58,23 @@ label{margin:4px 0}
   header p{display:none}
   h1{font-size:18px}
 }
+
+[data-skin="sea"]{background:#07242e;color:#e6f4f1}
+[data-skin="sea"] .light{background:#d9efe8;color:#0b3542}
+[data-skin="sea"] .dark{background:#17708a;color:#eafcff}
+[data-skin="sea"] button.act{background:#17708a}
+[data-skin="mountain"]{background:#1c2226;color:#eef2ee}
+[data-skin="mountain"] .light{background:#e8ece7;color:#26312b}
+[data-skin="mountain"] .dark{background:#5d7268;color:#f4fff8}
+[data-skin="mountain"] button.act{background:#5d7268}
+[data-skin="sunset"]{background:#2a1620;color:#ffe9dd}
+[data-skin="sunset"] .light{background:#ffe3c2;color:#4a2418}
+[data-skin="sunset"] .dark{background:#c65d3b;color:#fff4e8}
+[data-skin="sunset"] button.act{background:#c65d3b}
+[data-skin="winter"]{background:#101b2a;color:#eaf2ff}
+[data-skin="winter"] .light{background:#eef5ff;color:#1d3350}
+[data-skin="winter"] .dark{background:#5b84b8;color:#ffffff}
+[data-skin="winter"] button.act{background:#5b84b8}
 </style></head><body data-skin="cyber">
 <header><h1>♞ Palfrey <small>v2.4 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
 <p><strong>Your mood, your session</strong> — just talk, gentle, teach me, or real fight. <strong>Your talk, your rules</strong> — hints only when you ask, undo anytime, no shame, no streaks. Palfrey — chess at your pace, with an AI buddy that never pushes you.</p></header>
@@ -72,7 +89,7 @@ label{margin:4px 0}
 <label>Your level</label><select id="level"><option value="newbie">Newbie</option><option value="intermediate">Intermediate</option><option value="strong">Strong</option></select>
 <label>Talk amount</label><select id="talk"><option value="chatty">Chatty</option><option value="occasional">Occasional</option><option value="silent">Silent</option></select>
 <label>Language <select id="lang"><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option><option value="es">Español</option><option value="de">Deutsch</option></select></label>
-<label>Skin</label><select id="skin"><option value="cyber">Cyber Knight</option><option value="wood">Wood &amp; Brass</option></select>
+<label>Skin</label><select id="skin"><option value="cyber">Cyber Knight</option><option value="wood">Wood &amp; Brass</option><option value="sea">Batumi Sea</option><option value="mountain">Mountain</option><option value="sunset">Sunset</option><option value="winter">Winter</option></select>
 <label>Knight strength ≈ <span id="eloVal">1100</span> (adapts gently after games)</label>
 <input type="range" id="elo" min="600" max="2100" step="50" style="width:100%">
 </div>
@@ -360,7 +377,7 @@ function uciToSan(fen,uci){
 function skillForElo(elo){return Math.max(0,Math.min(20,Math.round((elo-600)/75)));}
 
 
-/* ---------- Palfrey v2.4: languages, openings, mistake memory ---------- */
+/* ---------- Palfrey v2.5: languages, openings, mistake memory ---------- */
 const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German'};
 const T={
  en:{hello:'Hello, I am Palfrey, your knight — an AI companion, not a human. Play, learn, or just talk; I will never push you. Hints only when you ask.',
