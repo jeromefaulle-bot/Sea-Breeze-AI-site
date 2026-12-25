@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Palfrey — gentle AI chess companion. Your mood, your talk, no shame."><link rel="icon" href="palfrey-logo.png"><link rel="canonical" href="https://seabreezeai.ge/palfrey-v2.html"><meta property="og:title" content="Palfrey — chess at your pace"><meta property="og:description" content="Your mood. Your talk. No shame."><meta property="og:image" content="https://seabreezeai.ge/palfrey-moneyshot.jpg"><meta name="twitter:card" content="summary_large_image">
-<title>Palfrey v3.4.2</title>
+<title>Palfrey v3.5</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d1517;color:#e8f0ee}
 body[data-skin="wood"]{background:#241a12;color:#f3e7d3}
@@ -81,13 +81,22 @@ main>section:first-child{max-height:calc(100vh - 105px);overflow-y:auto;padding-
 #board{width:min(100%,calc(100vh - 340px))}
 button.act{padding:8px 11px}
 @media(max-width:760px){main>section:first-child{max-height:none;overflow:visible}#board{width:min(100vw - 12px,52vh)}}
+/* three-column layout v3.5 */
+main{grid-template-columns:190px minmax(430px,calc(100vh - 145px)) minmax(320px,390px);gap:14px;padding:8px 14px;justify-content:center}
+#actions{display:flex;flex-direction:column;gap:7px;max-height:calc(100vh - 115px);overflow-y:auto;padding-right:4px}
+#actions button.act{width:100%;margin:0;padding:11px 10px;text-align:left;font-size:15px}
+#boardCol{max-height:calc(100vh - 105px);overflow-y:auto;padding-right:4px}
+#board{width:min(100%,calc(100vh - 205px));margin:auto}
+main>section:last-child{max-height:calc(100vh - 115px)}
+@media(max-width:1100px){main{grid-template-columns:160px minmax(380px,1fr) 320px}}
+@media(max-width:760px){main{display:flex;flex-direction:column}#boardCol{order:1;max-height:none;overflow:visible}#actions{order:2;flex-direction:row;flex-wrap:wrap;max-height:none;overflow:visible}#actions button.act{width:auto;flex:1 1 42%}main>section:last-child{order:3;max-height:none}#board{width:min(100vw - 12px,54vh)}}
 </style></head><body data-skin="cyber">
-<header><h1>♞ Palfrey <small>v3.4.2 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
+<header><h1>♞ Palfrey <small>v3.5 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
 <p><strong>Your mood, your session</strong> — just talk, gentle, teach me, or real fight. <strong>Your talk, your rules</strong> — hints only when you ask, undo anytime, no shame, no streaks. Palfrey — chess at your pace, with an AI buddy that never pushes you.</p></header>
 <main>
-<section><div id="moodCards" class="moodCards"></div><div id="captured" aria-label="Captured pieces"></div><div id="board" role="grid" aria-label="Chess board"></div><p id="status" aria-live="polite"></p><div id="moves" aria-label="Move list"></div><div id="promo"></div>
-<div><button class="act" id="new">New game</button><button class="act" id="undo">Undo</button>
+<nav id="actions" aria-label="Game actions"><button class="act" id="new">New game</button><button class="act" id="undo">Undo</button>
 <button class="act" id="hint">Hint (only if you ask)</button><button class="act" id="resign">Stop here</button><button class="act secondary" id="draw">Offer draw</button><button class="act secondary" id="rematch">Rematch</button><button class="act secondary" id="review">Review game</button><button class="act secondary" id="replay">Replay hard moment</button><button class="act secondary" id="puzzle">Puzzle</button><button class="act secondary" id="drill">Drill my pattern</button><button class="act secondary" id="opening">Opening trainer</button><button class="act" id="exportData">Export my data</button><button class="act" id="deleteData">Delete my data</button><button class="act" id="feedback">Feedback</button></div>
+<section id="boardCol"><div id="moodCards" class="moodCards"></div><div id="captured" aria-label="Captured pieces"></div><div id="board" role="grid" aria-label="Chess board"></div><p id="status" aria-live="polite"></p><div id="moves" aria-label="Move list"></div><div id="promo"></div>
 <p><small>Tap or drag a piece. Promotion choice appears on last rank. Type “move e4” in chat for keyboard play. Game resumes after reload.</small></p></section>
 <section>
 <div class="panel">
@@ -394,7 +403,7 @@ function uciToSan(fen,uci){
 function skillForElo(elo){return Math.max(0,Math.min(20,Math.round((elo-600)/75)));}
 
 
-/* ---------- Palfrey v3.4.2: languages, openings, mistake memory ---------- */
+/* ---------- Palfrey v3.5: languages, openings, mistake memory ---------- */
 const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German',ka:'Georgian'};
 const T={
  en:{hello:'Hello, I am Palfrey, your knight — an AI companion, not a human. Play, learn, or just talk; I will never push you. Hints only when you ask.',
@@ -850,7 +859,7 @@ function deleteData(){
 }
 
 function feedback(){
-  const body=encodeURIComponent('Palfrey feedback\nVersion: v3.4.2\nLanguage: '+settings().lang+'\nMood: '+settings().mood+'\nSkin: '+settings().skin+'\n\nWhat I liked:\n\nWhat to fix:\n\nFeature wish:\n');
+  const body=encodeURIComponent('Palfrey feedback\nVersion: v3.5\nLanguage: '+settings().lang+'\nMood: '+settings().mood+'\nSkin: '+settings().skin+'\n\nWhat I liked:\n\nWhat to fix:\n\nFeature wish:\n');
   location.href='mailto:jeromefaulle@gmail.com?subject='+encodeURIComponent('Palfrey feedback')+'&body='+body;
   say('Feedback draft opened in your mail app. Nothing sent until you press send. Thank you, friend.');
 }
