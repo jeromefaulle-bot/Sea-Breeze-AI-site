@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Palfrey v2.8</title>
+<title>Palfrey v2.9</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d1517;color:#e8f0ee}
 body[data-skin="wood"]{background:#241a12;color:#f3e7d3}
@@ -76,12 +76,12 @@ label{margin:4px 0}
 [data-skin="winter"] .dark{background:#5b84b8;color:#ffffff}
 [data-skin="winter"] button.act{background:#5b84b8}
 </style></head><body data-skin="cyber">
-<header><h1>♞ Palfrey <small>v2.8 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
+<header><h1>♞ Palfrey <small>v2.9 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
 <p><strong>Your mood, your session</strong> — just talk, gentle, teach me, or real fight. <strong>Your talk, your rules</strong> — hints only when you ask, undo anytime, no shame, no streaks. Palfrey — chess at your pace, with an AI buddy that never pushes you.</p></header>
 <main>
 <section><div id="board"></div><p id="status"></p>
 <div><button class="act" id="new">New game</button><button class="act" id="undo">Undo</button>
-<button class="act" id="hint">Hint (only if you ask)</button><button class="act" id="resign">Stop here</button><button class="act" id="review">Review game</button><button class="act" id="puzzle">Puzzle</button></div>
+<button class="act" id="hint">Hint (only if you ask)</button><button class="act" id="resign">Stop here</button><button class="act" id="review">Review game</button><button class="act" id="puzzle">Puzzle</button><button class="act" id="opening">Opening trainer</button></div>
 <p><small>Tap a piece, tap a square. Promotion is auto-queen for now. Choose White or Black, board flips. New game applies side.</small></p></section>
 <section>
 <div class="panel">
@@ -379,7 +379,7 @@ function uciToSan(fen,uci){
 function skillForElo(elo){return Math.max(0,Math.min(20,Math.round((elo-600)/75)));}
 
 
-/* ---------- Palfrey v2.8: languages, openings, mistake memory ---------- */
+/* ---------- Palfrey v2.9: languages, openings, mistake memory ---------- */
 const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German'};
 const T={
  en:{hello:'Hello, I am Palfrey, your knight — an AI companion, not a human. Play, learn, or just talk; I will never push you. Hints only when you ask.',
@@ -578,6 +578,15 @@ function render(){
   document.body.dataset.skin=settings().skin;
 }
 async function tap(sq){
+  if(trainer&&selected){
+    const probe=new Chess(game.fen());const mv=probe.move({from:selected,to:sq,promotion:'q'});
+    const want=trainer.line.moves[trainer.step];
+    if(!mv||mv.san!==want){selected=null;render();say('Not the line move, friend. We look for '+want+' here. Try again, no shame.');return;}
+    game.move(mv);selected=null;trainer.step++;
+    if(trainer.step>=trainer.line.moves.length){const n=trainer.line.name;trainer=null;render();say(n+' line complete. Beautiful. Opening trainer for next line, New game to play it live.');return;}
+    const reply=game.move(trainer.line.moves[trainer.step]);trainer.step++;render();
+    say('Yes. I reply '+reply.san+'. Your move.');return;
+  }
   if(puzzle&&selected){
     const uci=selected+sq;
     if(uci!==puzzle.sol){selected=null;render();say('Not that one, friend. Look again — '+puzzle.theme+'.');return;}
@@ -697,6 +706,17 @@ function startPuzzle(){
   playerColor='w';game=new Chess(puzzle.fen);selected=null;busy=false;reviewLog=[];render();
   say('Puzzle: '+puzzle.theme+'. White to move. Take your time, hint button helps, no shame.');
 }
+
+const OPENING_LINES=[
+ {name:'Italian Game',idea:'Centre, knights out, bishop aims at f7, quiet c3-d3 build.',moves:['e4','e5','Nf3','Nc6','Bc4','Bc5','c3','Nf6','d3']},
+ {name:'London System',idea:'Solid pyramid: d4, Bf4, e3, Nf3, c3. Same setup almost every game.',moves:['d4','d5','Bf4','Nf6','e3','e6','Nf3','c5','c3']},
+ {name:"Queen's Gambit",idea:'Offer c4 pawn to pull centre apart, develop with Nc3 and Bg5 pin.',moves:['d4','d5','c4','e6','Nc3','Nf6','Bg5','Be7','e3']}];
+let trainer=null,trainerIdx=0;
+function startTrainer(){
+  const line=OPENING_LINES[trainerIdx%OPENING_LINES.length];trainerIdx++;
+  trainer={line,step:0};puzzle=null;playerColor='w';game=new Chess();selected=null;busy=false;reviewLog=[];render();
+  say('Opening trainer: '+line.name+'. '+line.idea+' Your move, hint helps.');
+}
 let reviewLog=[];
 function showReview(){
   if(!reviewLog.length){say('No moves yet to review, friend. Play a little, then ask me.');return;}
@@ -730,6 +750,7 @@ async function knightFirst(){
   say(km?`You play Black. I start: ${km.san}. Your move, friend.`:'You play Black. Your move, friend.');
 }
 async function hint(){
+  if(trainer){say('Since you ask: line move is '+trainer.line.moves[trainer.step]+'.');return;}
   if(puzzle){say('Since you ask: start from '+puzzle.sol.slice(0,2)+'. The rest is yours.');return;}
   if(busy||game.turn()!==playerColor||game.game_over())return;
   busy=true;render();
@@ -757,13 +778,13 @@ document.addEventListener('DOMContentLoaded',async()=>{
     $(id).onchange=()=>{store.set(id,$(id).value);render();};}
   $('elo').value=store.get('elo','1100');$('eloVal').textContent=$('elo').value;
   $('elo').oninput=()=>{$('eloVal').textContent=$('elo').value;store.set('elo',$('elo').value);};
-  $('new').onclick=()=>{puzzle=null;reviewLog=[];playerColor=settings().side;game=new Chess();selected=null;busy=false;render();
+  $('new').onclick=()=>{puzzle=null;trainer=null;reviewLog=[];playerColor=settings().side;game=new Chess();selected=null;busy=false;render();
     if(playerColor==='b')knightFirst();
     else say('New game, your move. Mood and talk level are yours to change any time.');};
   $('undo').onclick=()=>{if(busy)return;game.undo();game.undo();selected=null;render();
     say('Taken back, no questions asked.');};
   $('hint').onclick=hint;
-  $('review').onclick=showReview;$('puzzle').onclick=startPuzzle;$('resign').onclick=()=>{say('We stop here then. Thank you for the game — no score kept against you.');game=new Chess();render();};
+  $('review').onclick=showReview;$('puzzle').onclick=startPuzzle;$('opening').onclick=startTrainer;$('resign').onclick=()=>{say('We stop here then. Thank you for the game — no score kept against you.');game=new Chess();render();};
   $('send').onclick=()=>{const v=$('input').value.trim();if(!v)return;
     say(v,'player');$('input').value='';chatReply(v);};
   $('input').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
