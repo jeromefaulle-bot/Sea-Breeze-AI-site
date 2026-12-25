@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Palfrey v3.3</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Palfrey — gentle AI chess companion. Your mood, your talk, no shame."><link rel="icon" href="palfrey-logo.png"><link rel="canonical" href="https://seabreezeai.ge/palfrey-v2.html"><meta property="og:title" content="Palfrey — chess at your pace"><meta property="og:description" content="Your mood. Your talk. No shame."><meta property="og:image" content="https://seabreezeai.ge/palfrey-moneyshot.jpg"><meta name="twitter:card" content="summary_large_image">
+<title>Palfrey v3.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d1517;color:#e8f0ee}
 body[data-skin="wood"]{background:#241a12;color:#f3e7d3}
@@ -75,14 +75,15 @@ label{margin:4px 0}
 [data-skin="winter"] .light{background:#eef5ff;color:#1d3350}
 [data-skin="winter"] .dark{background:#5b84b8;color:#ffffff}
 [data-skin="winter"] button.act{background:#5b84b8}
+.coord{position:absolute;left:3px;bottom:1px;font-size:11px;opacity:.75;pointer-events:none}.sq{position:relative}.sq.last{box-shadow:inset 0 0 0 4px #ffd166}.sq.check{box-shadow:inset 0 0 0 5px #ff5a5a}#captured,#moves{font-size:15px;margin:6px 0;min-height:22px}#moves{max-height:64px;overflow:auto}.act.secondary{opacity:.88}.moodCards button{margin:3px}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body data-skin="cyber">
-<header><h1>♞ Palfrey <small>v3.3 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
+<header><h1>♞ Palfrey <small>v3.4 · Stockfish inside · <a href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
 <p><strong>Your mood, your session</strong> — just talk, gentle, teach me, or real fight. <strong>Your talk, your rules</strong> — hints only when you ask, undo anytime, no shame, no streaks. Palfrey — chess at your pace, with an AI buddy that never pushes you.</p></header>
 <main>
-<section><div id="board" role="grid" aria-label="Chess board"></div><p id="status" aria-live="polite"></p>
+<section><div id="moodCards" class="moodCards"></div><div id="captured" aria-label="Captured pieces"></div><div id="board" role="grid" aria-label="Chess board"></div><p id="status" aria-live="polite"></p><div id="moves" aria-label="Move list"></div><div id="promo"></div>
 <div><button class="act" id="new">New game</button><button class="act" id="undo">Undo</button>
-<button class="act" id="hint">Hint (only if you ask)</button><button class="act" id="resign">Stop here</button><button class="act" id="review">Review game</button><button class="act" id="puzzle">Puzzle</button><button class="act" id="opening">Opening trainer</button><button class="act" id="exportData">Export my data</button><button class="act" id="deleteData">Delete my data</button><button class="act" id="feedback">Feedback</button></div>
-<p><small>Tap a piece, tap a square. Promotion is auto-queen for now. Choose White or Black, board flips. New game applies side.</small></p></section>
+<button class="act" id="hint">Hint (only if you ask)</button><button class="act" id="resign">Stop here</button><button class="act secondary" id="draw">Offer draw</button><button class="act secondary" id="rematch">Rematch</button><button class="act secondary" id="review">Review game</button><button class="act secondary" id="replay">Replay hard moment</button><button class="act secondary" id="puzzle">Puzzle</button><button class="act secondary" id="drill">Drill my pattern</button><button class="act secondary" id="opening">Opening trainer</button><button class="act" id="exportData">Export my data</button><button class="act" id="deleteData">Delete my data</button><button class="act" id="feedback">Feedback</button></div>
+<p><small>Tap or drag a piece. Promotion choice appears on last rank. Type “move e4” in chat for keyboard play. Game resumes after reload.</small></p></section>
 <section>
 <div class="panel">
 <label id="labelMood" for="mood">Mood</label><select id="mood"><option value="gentle">Gentle game</option><option value="teach">Teach me</option><option value="fight">Real fight (quiet)</option><option value="talk">Just talk</option></select>
@@ -102,8 +103,8 @@ label{margin:4px 0}
 <label><input type="checkbox" id="babyOn"> Use baby Qwen voice</label>
 <button id="babyTest" type="button">Test baby voice</button>
 <label>Voice <select id="voiceSel" style="width:100%"></select></label>
-<label><input type="checkbox" id="speakOn"> 🔊 Palfrey speaks aloud (browser voice)</label></details>
-<details class="panel"><summary id="packetSummary">Fact packet — what baby Qwen will see (never the raw board)</summary><pre id="packet">Play a move…</pre></details>
+<label><input type="checkbox" id="speakOn"> 🔊 Palfrey speaks aloud (browser voice)</label><label><input type="checkbox" id="soundOn"> Move sounds</label></details>
+<details class="panel"><summary id="packetSummary">Transparency — facts baby Qwen sees (never raw board)</summary><pre id="packet">Play a move…</pre></details>
 <p><small id="engineNote">Engine: starting Stockfish…</small></p>
 <p><small>Licences: chess rules by chess.js 0.10.3, BSD-2-Clause, © Jeff Hlywa.
 Opponent/analyst: Stockfish 10 via stockfish.js, GPLv3, unmodified, running as a separate UCI worker. Licence: <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPLv3</a> — Corresponding source: <a href="https://github.com/ddugovic/Stockfish">ddugovic/Stockfish</a> and <a href="https://github.com/niklasf/stockfish.js">niklasf/stockfish.js</a>.
@@ -388,7 +389,7 @@ function uciToSan(fen,uci){
 function skillForElo(elo){return Math.max(0,Math.min(20,Math.round((elo-600)/75)));}
 
 
-/* ---------- Palfrey v3.3: languages, openings, mistake memory ---------- */
+/* ---------- Palfrey v3.4: languages, openings, mistake memory ---------- */
 const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German',ka:'Georgian'};
 const T={
  en:{hello:'Hello, I am Palfrey, your knight — an AI companion, not a human. Play, learn, or just talk; I will never push you. Hints only when you ask.',
@@ -561,8 +562,8 @@ async function babyChat(text){
 /* ---------- UI ---------- */
 if(typeof document!=='undefined'){
 const GLYPH={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
-let game=new Chess(), selected=null, busy=false, lastPacket=null, gameEpoch=0, finished=false, eloAdjusted=false;
-function resetState(){gameEpoch++;selected=null;busy=false;puzzle=null;trainer=null;reviewLog=[];lastPacket=null;finished=false;eloAdjusted=false;}
+let game=new Chess(), selected=null, busy=false, lastPacket=null, gameEpoch=0, finished=false, eloAdjusted=false, replay=null, pendingPromo=null;
+function resetState(){gameEpoch++;selected=null;busy=false;puzzle=null;trainer=null;replay=null;pendingPromo=null;reviewLog=[];lastPacket=null;finished=false;eloAdjusted=false;try{localStorage.removeItem("kc-resume")}catch(e){}}
 const $=id=>document.getElementById(id);
 function settings(){return{mood:$('mood').value,level:$('level').value,talk:$('talk').value,elo:+$('elo').value,skin:$('skin').value,side:($('side')?$('side').value:'w'),lang:($('lang')?$('lang').value:'en')};}
 
@@ -608,26 +609,50 @@ function say(text,who='knight'){
   const d=document.createElement('div');d.className='msg '+who;d.textContent=text;
   $('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;return d;
 }
+function playSound(kind){if(store.get('soundOn','')!=='1')return;try{const C=window.AudioContext||window.webkitAudioContext;const ctx=playSound.ctx||(playSound.ctx=new C());const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=kind==='check'?880:kind==='capture'?520:kind==='illegal'?180:660;g.gain.value=.05;o.connect(g);g.connect(ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.15);o.stop(ctx.currentTime+.16);}catch(e){}}
+function saveResume(){try{if(!puzzle&&!trainer&&!replay&&game.history().length)localStorage.setItem('kc-resume',JSON.stringify({pgn:game.pgn(),playerColor,reviewLog}));}catch(e){}}
 function render(){
   const b=game.board(),legal=selected?game.moves({square:selected,verbose:true}):[];
   const targets=new Set(legal.map(m=>m.to));
   $('board').innerHTML='';
+  const hist=game.history({verbose:true}),last=hist[hist.length-1];
+  let checkSq=null;if(game.in_check()){for(const row of game.board())for(const pc of row)if(pc&&pc.type==='k'&&pc.color===game.turn())checkSq=pc.square||null;
+    if(!checkSq){const sqs='abcdefgh';game.board().forEach((row,r)=>row.forEach((pc,c)=>{if(pc&&pc.type==='k'&&pc.color===game.turn())checkSq=sqs[c]+(8-r);}));}}
   const flip=playerColor==='b';
   for(let r=0;r<8;r++)for(let f=0;f<8;f++){
     const br=flip?7-r:r,bf=flip?7-f:f;
     const sq='abcdefgh'[bf]+(8-br),pc=b[br][bf];
     const d=document.createElement('button');
-    d.className='sq '+(((br+bf)%2)?'dark':'light')+(selected===sq?' sel':'')+(targets.has(sq)?' target':'')+(pc?' pc-'+pc.color:'');
-    d.textContent=pc?GLYPH[pc.color][pc.type]:'';
+    d.className='sq '+(((br+bf)%2)?'dark':'light')+(selected===sq?' sel':'')+(targets.has(sq)?' target':'')+(pc?' pc-'+pc.color:'')+((last&&(sq===last.from||sq===last.to))?' last':'')+(sq===checkSq?' check':'');
+    d.innerHTML=(pc?GLYPH[pc.color][pc.type]:'')+'<span class="coord">'+sq+'</span>';d.draggable=!!pc&&pc.color===playerColor;d.ondragstart=e=>{selected=sq;render();};d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();tap(sq);};
     d.setAttribute('aria-label',sq+(pc?' '+pc.color+' '+pc.type:''));
     d.onclick=()=>tap(sq);$('board').appendChild(d);}
+  const counts={w:{p:0,n:0,b:0,r:0,q:0},b:{p:0,n:0,b:0,r:0,q:0}};let mat=0;const VAL={p:1,n:3,b:3,r:5,q:9,k:0};
+  game.board().flat().forEach(pc=>{if(pc){if(counts[pc.color][pc.type]!==undefined)counts[pc.color][pc.type]++;mat+=(pc.color===playerColor?1:-1)*VAL[pc.type];}});
+  const start={p:8,n:2,b:2,r:2,q:1};let cap='Captured: ';
+  for(const t of['q','r','b','n','p']){const lost=start[t]-counts[playerColor==='w'?'b':'w'][t];if(lost>0)cap+=GLYPH[playerColor==='w'?'b':'w'][t].repeat(lost);}
+  cap+=' · Lost: ';for(const t of['q','r','b','n','p']){const lost=start[t]-counts[playerColor][t];if(lost>0)cap+=GLYPH[playerColor][t].repeat(lost);}
+  cap+=' · Material '+(mat>0?'+':'')+mat;$('captured').textContent=cap;
+  const sans=game.history();$('moves').textContent=sans.map((m,i)=>i%2?'':(i/2+1)+'. '+m+(sans[i+1]?' '+sans[i+1]:'')).filter(Boolean).join('  ');
+  saveResume();
   const ui=UI_T[settings().lang]||UI_T.en;
   $('status').textContent=game.in_checkmate()?ui.checkmate:game.in_draw()?ui.draw:
     busy?ui.thinking:game.turn()===playerColor?ui.yourMove:ui.thinking;
   document.body.dataset.skin=settings().skin;
 }
+async function tapPromo(sq,promo){const from=selected;selected=null;const fenBefore=game.fen();const mv=game.move({from,to:sq,promotion:promo});if(!mv)return;render();playSound(mv.captured?'capture':'move');await afterPlayerMove(mv,null,null);}
 async function tap(sq){
   const epoch=gameEpoch;
+  if(replay){if(!selected){const pc=game.get(sq);if(pc&&pc.color===playerColor){selected=sq;render();}return;}
+    const pc0=game.get(selected);
+  if(!puzzle&&!trainer&&pc0&&pc0.type==='p'&&(sq[1]==='8'||sq[1]==='1')&&game.moves({square:selected,verbose:true}).some(m=>m.to===sq)){
+    pendingPromo={from:selected,to:sq};$('promo').innerHTML='Promote to: '+['q','r','b','n'].map(t=>`<button class="act" data-promo="${t}">${GLYPH[playerColor][t]}</button>`).join('');
+    document.querySelectorAll('[data-promo]').forEach(b=>b.onclick=()=>{const pr=b.dataset.promo;$('promo').innerHTML='';const from=pendingPromo.from;pendingPromo=null;selected=from;tapPromo(sq,pr);});
+    return;}
+  const mv=game.move({from:selected,to:sq,promotion:'q'});selected=null;
+    if(!mv){playSound('illegal');render();return;}
+    render();say(mv.san.replace(/[+#]$/,'')===String(replay.best).replace(/[+#]$/,'')?'Yes — that was the kinder move. Well found.':`You tried ${mv.san}; best was ${replay.best}. No shame, map updated.`);
+    replay=null;return;}
   if(trainer&&selected){
     const probe=new Chess(game.fen());const mv=probe.move({from:selected,to:sq,promotion:'q'});
     const want=trainer.line.moves[trainer.step];
@@ -701,7 +726,7 @@ function evalBand(score){
   if(score<=-60&&score>-200)return'slightly better for me';
   return'better for me';
 }
-async function afterPlayerMove(mv,beforeBest,bestSan){
+async function afterPlayerMove(mv,beforeBest,bestSan){playSound(game.in_check()?"check":mv.captured?"capture":"move");
   const epoch=gameEpoch;
   let after=null,afterPv=[];
   if(sfOk&&!game.game_over()){const fenAfter=game.fen();
@@ -750,7 +775,11 @@ const PUZZLES=[
  {fen:'7k/5Q2/7K/8/8/8/8/8 w - - 0 1',sol:'f7g7',theme:'Queen mate in 1'},
  {fen:'4k3/8/8/3q4/8/8/5PPP/3R2K1 w - - 0 1',sol:'d1d5',theme:'Win the hanging queen'},
  {fen:'3r3k/8/8/4N3/8/8/5PPP/6K1 w - - 0 1',sol:'e5f7',theme:'Knight fork: king and rook'},
- {fen:'6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1',sol:'d1d8',theme:'Queen back-rank mate'}];
+ {fen:'6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1',sol:'d1d8',theme:'Queen back-rank mate'},
+ {fen:'4k3/4q3/8/8/8/8/8/4R2K w - - 0 1',sol:'e1e7',theme:'Win the pinned queen'},
+ {fen:'4k2r/5ppp/8/4N3/8/8/8/4R2K w - - 0 1',sol:'e5f7',theme:'Discovered check + fork'},
+ {fen:'8/5k2/8/3P4/8/8/5K2/8 w - - 0 1',sol:'d5d6',theme:'Push the passed pawn'},
+ {fen:'7k/5Q2/7K/8/8/8/8/8 w - - 0 1',sol:'f7f8',theme:'Queen mate in 1'}];
 let puzzle=null,puzzleIdx=0;
 function startPuzzle(){
   gameEpoch++;finished=false;puzzle=PUZZLES[puzzleIdx%PUZZLES.length];puzzleIdx++;trainer=null;
@@ -761,26 +790,43 @@ function startPuzzle(){
 const OPENING_LINES=[
  {name:'Italian Game',idea:'Centre, knights out, bishop aims at f7, quiet c3-d3 build.',moves:['e4','e5','Nf3','Nc6','Bc4','Bc5','c3','Nf6','d3']},
  {name:'London System',idea:'Solid pyramid: d4, Bf4, e3, Nf3, c3. Same setup almost every game.',moves:['d4','d5','Bf4','Nf6','e3','e6','Nf3','c5','c3']},
- {name:"Queen's Gambit",idea:'Offer c4 pawn to pull centre apart, develop with Nc3 and Bg5 pin.',moves:['d4','d5','c4','e6','Nc3','Nf6','Bg5','Be7','e3']}];
+ {name:"Queen's Gambit",idea:'Offer c4 pawn to pull centre apart, develop with Nc3 and Bg5 pin.',moves:['d4','d5','c4','e6','Nc3','Nf6','Bg5','Be7','e3']},
+ {name:'Caro-Kann (Black)',side:'b',idea:'Solid pawn chain, develop bishop outside.',moves:['e4','c6','d4','d5','Nc3','dxe4','Nxe4','Bf5']},
+ {name:'Sicilian (Black)',side:'b',idea:'Fight for centre with c-pawn, open lines.',moves:['e4','c5','Nf3','d6','d4','cxd4','Nxd4','Nf6']},
+ {name:'French (Black)',side:'b',idea:'Challenge centre, free light bishop later.',moves:['e4','e6','d4','d5','Nc3','Nf6','e5','Nfd7']}];
 let trainer=null,trainerIdx=0;
 function startTrainer(){
-  const line=OPENING_LINES[trainerIdx%OPENING_LINES.length];trainerIdx++;
-  gameEpoch++;finished=false;trainer={line,step:0};puzzle=null;playerColor='w';game=new Chess();selected=null;busy=false;reviewLog=[];render();
-  say('Opening trainer: '+line.name+'. '+line.idea+' Your move, hint helps.');
+  gameEpoch++;finished=false;const line=OPENING_LINES[trainerIdx%OPENING_LINES.length];trainerIdx++;
+  playerColor=line.side||'w';game=new Chess();trainer={line,step:0};puzzle=null;replay=null;selected=null;reviewLog=[];
+  if(playerColor==='b'){game.move(line.moves[0]);trainer.step=1;}
+  render();say(`Opening trainer: ${line.name}. ${line.idea} Find ${line.moves[trainer.step]} when ready — hint reveals it, no shame.`);
 }
-let reviewLog=[];
 function showReview(){
   if(!reviewLog.length){say('No moves yet to review, friend. Play a little, then ask me.');return;}
   const c={excellent:0,good:0,okay:0,inaccuracy:0,blunder:0};
   reviewLog.forEach(r=>{if(c[r.quality]!==undefined)c[r.quality]++});
   let out=`Game review: ${reviewLog.length} of your moves — ${c.excellent} excellent, ${c.good} good, ${c.okay} okay, ${c.inaccuracy} inaccuracies, ${c.blunder} blunders. No shame, just a map.`;
-  const hard=reviewLog.filter(r=>r.quality==='blunder'||r.quality==='inaccuracy').slice(0,3);
-  hard.forEach(r=>{out+=` ${r.move} was hard; best was ${r.best||'—'}.`+(r.concepts.length?` Note: ${r.concepts[0]}.`:'');});
+  const hard=reviewLog.filter(r=>r.quality==='blunder'||r.quality==='inaccuracy').sort((a,b)=>(b.loss||0)-(a.loss||0)).slice(0,3);
+  hard.forEach(r=>{out+=` ${r.move} was hard; best was ${r.best||'—'}.`+(r.concepts&&r.concepts.length?` Note: ${r.concepts[0]}.`:'');});
   const best=reviewLog.filter(r=>r.quality==='excellent').slice(0,2);
   best.forEach(r=>{out+=` ${r.move} was excellent.`;});
+  if(hard.some(r=>r.fen))out+=' Press Replay hard moment to try the worst one again.';
   say(out);
 }
-
+function startReplay(){
+  const hard=reviewLog.filter(r=>r.fen&&(r.quality==='blunder'||r.quality==='inaccuracy')).sort((a,b)=>(b.loss||0)-(a.loss||0))[0];
+  if(!hard){say('No hard moment with a saved position yet, friend.');return;}
+  gameEpoch++;finished=false;puzzle=null;trainer=null;replay={best:hard.best,move:hard.move};game=new Chess(hard.fen);selected=null;render();
+  say(`Replay: you played ${hard.move}. Try a kinder move — hint reveals ${hard.best}.`);
+}
+function startDrill(){
+  let m={};try{m=JSON.parse(localStorage.getItem('kc-mistakes')||'{}')}catch(e){}
+  const top=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];
+  const theme=!top?'Back-rank':top[0].includes('fork')?'fork':top[0].includes('pin')?'pinned':top[0].includes('hanging')?'hanging':'Back-rank';
+  const idx=PUZZLES.findIndex(p=>p.theme.toLowerCase().includes(theme.toLowerCase()));
+  puzzleIdx=idx>=0?idx:0;startPuzzle();
+  say(top?`Drill for your pattern: ${top[0]} (${top[1]} times). Gentle reps, friend.`:'First drill, friend. Patterns will appear as we play.');
+}
 function exportData(){
   const data={exported:new Date().toISOString(),settings:{},mistakes:null,review:reviewLog,game_pgn:game.pgn()};
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
@@ -799,7 +845,7 @@ function deleteData(){
 }
 
 function feedback(){
-  const body=encodeURIComponent('Palfrey feedback\nVersion: v3.3\nLanguage: '+settings().lang+'\nMood: '+settings().mood+'\nSkin: '+settings().skin+'\n\nWhat I liked:\n\nWhat to fix:\n\nFeature wish:\n');
+  const body=encodeURIComponent('Palfrey feedback\nVersion: v3.4\nLanguage: '+settings().lang+'\nMood: '+settings().mood+'\nSkin: '+settings().skin+'\n\nWhat I liked:\n\nWhat to fix:\n\nFeature wish:\n');
   location.href='mailto:jeromefaulle@gmail.com?subject='+encodeURIComponent('Palfrey feedback')+'&body='+body;
   say('Feedback draft opened in your mail app. Nothing sent until you press send. Thank you, friend.');
 }
@@ -837,6 +883,11 @@ async function hint(){
   say('Since you ask: consider '+sans.join(', ')+'. First is my favourite, but your move, your game.');
 }
 async function chatReply(text){
+  const mm=text.trim().match(/^move\s+([a-h][1-8][a-h][1-8][qrbn]?|[A-Za-z0-9+#=x-]+)$/i);
+  if(mm&&!busy&&game.turn()===playerColor){let mv=null;const u=mm[1].toLowerCase();
+    if(/^[a-h][1-8][a-h][1-8]/.test(u))mv=game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
+    else mv=game.move(mm[1]);
+    if(mv){render();await afterPlayerMove(mv,null,null);return;}say('That move is not legal here, friend. Board unchanged.');return;}
   if(!/hint|help/i.test(text)){const b=await babyChat(text);if(b)return say(b);}
   const t=text.toLowerCase();
   if(t.includes('hint')||t.includes('help'))return hint();
@@ -864,7 +915,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
     if(hist>=2){game.undo();game.undo();}else if(hist===1){game.undo();}else{say('Nothing to take back yet, friend.');return;}
     finished=false;selected=null;render();say('Taken back, no questions asked.');};
   $('hint').onclick=hint;
-  $('review').onclick=showReview;$('puzzle').onclick=startPuzzle;$('opening').onclick=startTrainer;$('exportData').onclick=exportData;$('deleteData').onclick=deleteData;$('feedback').onclick=feedback;$('resign').onclick=()=>{resetState();playerColor=settings().side;game=new Chess();render();say('We stop here then. Thank you for the game — no score kept against you.');if(playerColor==='b')knightFirst();};
+  $('review').onclick=showReview;$('replay').onclick=startReplay;$('drill').onclick=startDrill;$('draw').onclick=()=>{if(game.game_over())return;const band=lastPacket&&lastPacket.eval_band;if(band==='winning for you'&&settings().mood==='fight'){say('Not yet, friend — you are winning. Play on gently.');return;}finished=true;busy=false;render();say('Draw agreed. A fair ending, friend.');};$('rematch').onclick=()=>{resetState();playerColor=playerColor==='w'?'b':'w';$('side').value=playerColor;store.set('side',playerColor);game=new Chess();render();if(playerColor==='b')knightFirst();else say('Rematch, sides swapped. Your move, friend.');};$('puzzle').onclick=startPuzzle;$('opening').onclick=startTrainer;$('exportData').onclick=exportData;$('deleteData').onclick=deleteData;$('feedback').onclick=feedback;$('resign').onclick=()=>{if(game.history().length&&!confirm('Stop this game here? No score kept against you.'))return;resetState();playerColor=settings().side;game=new Chess();render();say('We stop here then. Thank you for the game — no score kept against you.');if(playerColor==='b')knightFirst();};
   $('send').onclick=()=>{const v=$('input').value.trim();if(!v)return;
     say(v,'player');$('input').value='';chatReply(v);};
   $('input').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
@@ -882,6 +933,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   $('speakOn').onchange=()=>{store.set('speakOn',$('speakOn').checked?'1':'0');
     if($('speakOn').checked)speakAloud('Hello friend, I can speak now. Chess at your pace.');
     else if(window.speechSynthesis)speechSynthesis.cancel();};
+  $('soundOn').checked=store.get('soundOn','')==='1';$('soundOn').onchange=()=>store.set('soundOn',$('soundOn').checked?'1':'0');
   $('babyTest').onclick=async()=>{
     store.set('babyUrl',$('babyUrl').value.trim());store.set('babyOn','1');$('babyOn').checked=true;
     say('Testing baby Qwen voice…');
@@ -889,6 +941,9 @@ document.addEventListener('DOMContentLoaded',async()=>{
       eval_band:'equal',tags:['fights for the centre'],concepts:[],why:'',level:settings().level,
       mood:'teach',lang:settings().lang,allowed_numbers:[],allowed_moves:['e4','e5'],engine:'stockfish'});
     say(t?('Baby says: '+t):'Baby did not answer or validator rejected her — templates stay on duty. Check llama-server is running and reachable.');};
+  if(!store.get('seen','')){$('moodCards').innerHTML='<p>How shall we be today?</p>'+[['gentle','Gentle game'],['teach','Teach me'],['fight','Real fight'],['talk','Just talk']].map(x=>`<button class="act" data-mood="${x[0]}">${x[1]}</button>`).join('');
+    document.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{$('mood').value=b.dataset.mood;store.set('mood',b.dataset.mood);store.set('seen','1');$('moodCards').innerHTML='';say('Mood set: '+b.textContent+'. Change it any time, friend.');});}
+  try{const r=JSON.parse(localStorage.getItem('kc-resume')||'null');if(r&&r.pgn){const g=new Chess();if(g.load_pgn(r.pgn)){game=g;playerColor=r.playerColor||'w';$('side').value=playerColor;reviewLog=r.reviewLog||[];}}}catch(e){}
   $('lang').addEventListener('change',()=>applyLanguage(true));applyLanguage(false);
   render();
   say(T[settings().lang||'en'].hello);
