@@ -18,5 +18,5 @@
 document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();
 var d=new FormData(e.target),lines=[];
 d.forEach(function(v,k){lines.push(k+': '+v)});
-location.href='mailto:jeromefaulle@gmail.com?subject='+encodeURIComponent('Sea Breeze AI pilot — '+d.get('business'))+'&body='+encodeURIComponent(lines.join('\n'));});
+location.href='mailto:info@seabreezeai.ge?subject='+encodeURIComponent('Sea Breeze AI pilot — '+d.get('business'))+'&body='+encodeURIComponent(lines.join('\n'));});
 </script></body></html>
