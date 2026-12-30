@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Palfrey — gentle AI chess companion. Your mood, your talk, no shame."><link rel="icon" href="palfrey-logo.png"><link rel="canonical" href="https://seabreezeai.ge/palfrey-v2.html"><meta property="og:title" content="Palfrey — chess at your pace"><meta property="og:description" content="Your mood. Your talk. No shame."><meta property="og:image" content="https://seabreezeai.ge/palfrey-moneyshot.jpg"><meta name="twitter:card" content="summary_large_image">
-<title>Palfrey v3.6.2</title>
+<title>Palfrey v3.6.3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0d1517;color:#e8f0ee}
 body[data-skin="wood"]{background:#241a12;color:#f3e7d3}
@@ -81,7 +81,7 @@ main>section:first-child{max-height:calc(100vh - 105px);overflow-y:auto;padding-
 #board{width:min(100%,calc(100vh - 340px))}
 button.act{padding:8px 11px}
 @media(max-width:760px){main>section:first-child{max-height:none;overflow:visible}#board{width:min(100vw - 12px,52vh)}}
-/* three-column layout v3.6.2 */
+/* three-column layout v3.6.3 */
 main{grid-template-columns:190px minmax(430px,calc(100vh - 145px)) minmax(320px,390px);gap:14px;padding:8px 14px;justify-content:center}
 #actions{display:flex;flex-direction:column;gap:7px;max-height:calc(100vh - 115px);overflow-y:auto;padding-right:4px}
 #actions button.act{width:100%;margin:0;padding:11px 10px;text-align:left;font-size:15px}
@@ -90,8 +90,24 @@ main{grid-template-columns:190px minmax(430px,calc(100vh - 145px)) minmax(320px,
 main>section:last-child{max-height:calc(100vh - 115px)}
 @media(max-width:1100px){main{grid-template-columns:160px minmax(380px,1fr) 320px}}
 @media(max-width:760px){html,body{overflow-x:hidden}header small{display:block;margin-top:2px}main{display:flex;flex-direction:column;width:100%}#boardCol{order:1;max-height:none;overflow:visible}#actions{order:2;flex-direction:row;flex-wrap:wrap;max-height:none;overflow:visible}#actions button.act{width:auto;flex:1 1 42%}main>section:last-child{order:3;max-height:none}#board{width:min(100vw - 12px,54vh)}}
+
+/* phone layout fix v3.6.3: board first, no overlap */
+@media(max-width:760px){
+  html,body{height:auto;overflow-x:hidden;overflow-y:auto}
+  body{display:block}
+  header{padding:8px 10px 2px}
+  h1{font-size:18px;line-height:1.25}
+  header small{display:block;font-size:13px;margin-top:2px}
+  main{display:block;width:100%;max-width:100%;padding:6px}
+  #boardCol{display:block;max-height:none;overflow:visible;padding:0}
+  #board{width:min(100vw - 12px,94vw);max-width:94vw;margin:4px auto;aspect-ratio:1/1}
+  #actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:none;overflow:visible;padding:8px 0}
+  #actions button.act{width:100%;margin:0}
+  main>section:last-child{max-height:none;overflow:visible;padding:0}
+  #chat{height:240px}
+}
 </style></head><body data-skin="cyber">
-<header><h1>♞ Palfrey <small>v3.6.2 · <span id="stockfishInside">Stockfish inside</span> · <a id="palfreyHome" href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
+<header><h1>♞ Palfrey <small>v3.6.3 · <span id="stockfishInside">Stockfish inside</span> · <a id="palfreyHome" href="https://seabreezeai.ge/palfrey.html">Palfrey home</a> · <a href="https://seabreezeai.ge/">Sea Breeze AI</a></small></h1>
 <p id="tagline"><strong>Your mood, your session</strong> — just talk, gentle, teach me, or real fight. <strong>Your talk, your rules</strong> — hints only when you ask, undo anytime, no shame, no streaks. Palfrey — chess at your pace, with an AI buddy that never pushes you.</p></header>
 <main>
 <nav id="actions" aria-label="Game actions"><button class="act" id="new">New game</button><button class="act" id="undo">Undo</button>
@@ -403,7 +419,7 @@ function uciToSan(fen,uci){
 function skillForElo(elo){return Math.max(0,Math.min(20,Math.round((elo-600)/75)));}
 
 
-/* ---------- Palfrey v3.6.2: languages, openings, mistake memory ---------- */
+/* ---------- Palfrey v3.6.3: languages, openings, mistake memory ---------- */
 const LANGNAME={en:'English',fr:'French',ru:'Russian',es:'Spanish',de:'German',ka:'Georgian'};
 const T={
  en:{hello:'Hello, I am Palfrey, your knight — an AI companion, not a human. Play, learn, or just talk; I will never push you. Hints only when you ask.',
@@ -896,7 +912,7 @@ function deleteData(){
 }
 
 function feedback(){
-  const body=encodeURIComponent('Palfrey feedback\nVersion: v3.6.2\nLanguage: '+settings().lang+'\nMood: '+settings().mood+'\nSkin: '+settings().skin+'\n\nWhat I liked:\n\nWhat to fix:\n\nFeature wish:\n');
+  const body=encodeURIComponent('Palfrey feedback\nVersion: v3.6.3\nLanguage: '+settings().lang+'\nMood: '+settings().mood+'\nSkin: '+settings().skin+'\n\nWhat I liked:\n\nWhat to fix:\n\nFeature wish:\n');
   location.href='mailto:jeromefaulle@gmail.com?subject='+encodeURIComponent('Palfrey feedback')+'&body='+body;
   say(msg('feedback'));
 }
