@@ -24,7 +24,7 @@ input,select{width:100%;padding:10px;border-radius:8px;border:0;margin:4px 0;fon
 </div>
 <div class="card">
 <b>Расчёт / запрос брони</b>
-<select id="room"><option value="Double">Двухместный</option><option value="Twin">Twin</option></select>
+<select id="room"><option value="Double">Двухместный</option><option value="Single">Одноместный</option></select>
 <input id="ci" type="date" value="2026-07-10">
 <input id="co" type="date" value="2026-07-12">
 <input id="guests" type="number" value="2" min="1">
@@ -35,10 +35,10 @@ input,select{width:100%;padding:10px;border-radius:8px;border:0;margin:4px 0;fon
 <div class="small">Никогда не подтверждается автоматически. Владелец одобряет каждую бронь.</div>
 </div>
 <div id="log"></div>
-<div class="small">Демо-профиль: двухместный €55 низкий сезон / €75 июнь–сентябрь · twin €42 / €60 · заезд 14:00 · выезд 11:00 · бесплатная отмена за 3 дня. Нет в профиле = спросить владельца, никогда не придумывать.</div>
+<div class="small">Демо-профиль: двухместный €55 низкий сезон / €75 июнь–сентябрь · одноместный €42 / €60 · заезд 14:00 · выезд 11:00 · бесплатная отмена за 3 дня. Нет в профиле = спросить владельца, никогда не придумывать.</div>
 </div>
 <script>
-const P={rooms:{Double:{low:55,high:75},Twin:{low:42,high:60}},bf:8,high:[6,7,8,9],cancel:3};
+const P={rooms:{Double:{low:55,high:75},Single:{low:42,high:60}},bf:8,high:[6,7,8,9],cancel:3};
 let holds=[];
 function log(t){const d=document.createElement('div');d.textContent=t;document.getElementById('log').prepend(d)}
 function lang(t){return /[\u10a0-\u10ff]/.test(t)?'ge':/[\u0400-\u04ff]/.test(t)?'ru':'en'}
@@ -51,7 +51,7 @@ function ask(q){
  return log('Гость: '+q+'\nSea Breeze: '+ESC[lang(q)]);
 }
 function quote(hold){
- const room=document.getElementById('room').value; const roomLabel=room==='Double'?'Двухместный':'Twin';
+ const room=document.getElementById('room').value; const roomLabel=room==='Double'?'Двухместный':'Одноместный';
  const ci=new Date(document.getElementById('ci').value), co=new Date(document.getElementById('co').value);
  const guests=+document.getElementById('guests').value, bf=document.getElementById('bf').checked;
  const name=document.getElementById('name').value.trim();

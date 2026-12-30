@@ -24,7 +24,7 @@ input,select{width:100%;padding:10px;border-radius:8px;border:0;margin:4px 0;fon
 </div>
 <div class="card">
 <b>ფასის გაანგარიშება / დაჯავშნის მოთხოვნა</b>
-<select id="room"><option value="Double">ორსაწოლიანი</option><option value="Twin">Twin</option></select>
+<select id="room"><option value="Double">ორსაწოლიანი</option><option value="Single">ერთსაწოლიანი</option></select>
 <input id="ci" type="date" value="2026-07-10">
 <input id="co" type="date" value="2026-07-12">
 <input id="guests" type="number" value="2" min="1">
@@ -35,10 +35,10 @@ input,select{width:100%;padding:10px;border-radius:8px;border:0;margin:4px 0;fon
 <div class="small">ავტომატურად არასდროს დასტურდება. ყოველ დაჯავშნას მფლობელი ადასტურებს.</div>
 </div>
 <div id="log"></div>
-<div class="small">დემო პროფილი: ორსაწოლიანი €55 დაბალ სეზონზე / €75 ივნისი–სექტემბერი · Twin €42 / €60 · შესვლა 14:00 · გასვლა 11:00 · უფასო გაუქმება 3 დღით ადრე. რაც პროფილში არ არის = ჰკითხეთ მფლობელს, არასდროს გამოიგონოთ.</div>
+<div class="small">დემო პროფილი: ორსაწოლიანი €55 დაბალ სეზონზე / €75 ივნისი–სექტემბერი · ერთსაწოლიანი €42 / €60 · შესვლა 14:00 · გასვლა 11:00 · უფასო გაუქმება 3 დღით ადრე. რაც პროფილში არ არის = ჰკითხეთ მფლობელს, არასდროს გამოიგონოთ.</div>
 </div>
 <script>
-const P={rooms:{Double:{low:55,high:75},Twin:{low:42,high:60}},bf:8,high:[6,7,8,9],cancel:3};
+const P={rooms:{Double:{low:55,high:75},Single:{low:42,high:60}},bf:8,high:[6,7,8,9],cancel:3};
 let holds=[];
 function log(t){const d=document.createElement('div');d.textContent=t;document.getElementById('log').prepend(d)}
 function lang(t){return /[\u10a0-\u10ff]/.test(t)?'ge':/[\u0400-\u04ff]/.test(t)?'ru':'en'}
@@ -58,12 +58,12 @@ function quote(hold){
  if(!(co>ci)) return log('გასვლის თარიღი შესვლის თარიღის შემდეგ უნდა იყოს.');
  if(hold&&!name) return log('დაჯავშნის მოთხოვნისთვის სტუმრის სახელია საჭირო.');
  const busy=holds.some(h=>h.room===room&&h.ci<co&&h.co>ci);
- if(busy) return log((room==='Double'?'ორსაწოლიანი ოთახი':'Twin ოთახი')+' ამ თარიღებზე თავისუფალი არ არის (მოლოდინში მყოფი/დადასტურებული დაჯავშნა).');
+ if(busy) return log((room==='Double'?'ორსაწოლიანი ოთახი':'ერთსაწოლიანი ოთახი')+' ამ თარიღებზე თავისუფალი არ არის (მოლოდინში მყოფი/დადასტურებული დაჯავშნა).');
  let nights=0,total=0; const d=new Date(ci);
  while(d<co){nights++;total+=P.rooms[room][P.high.includes(d.getMonth()+1)?'high':'low'];d.setDate(d.getDate()+1)}
  const bft=bf?P.bf*guests*nights:0;
  const freeCancel=new Date(ci); freeCancel.setDate(freeCancel.getDate()-P.cancel);
- let msg=(room==='Double'?'ორსაწოლიანი ოთახი':'Twin ოთახი')+' '+ci.toISOString().slice(0,10)+' → '+co.toISOString().slice(0,10)+' ('+nights+' ღამე)\nოთახი €'+total+' · საუზმე €'+bft+' · სულ €'+(total+bft)+'\nუფასო გაუქმება '+freeCancel.toISOString().slice(0,10)+'-მდე.';
+ let msg=(room==='Double'?'ორსაწოლიანი ოთახი':'ერთსაწოლიანი ოთახი')+' '+ci.toISOString().slice(0,10)+' → '+co.toISOString().slice(0,10)+' ('+nights+' ღამე)\nოთახი €'+total+' · საუზმე €'+bft+' · სულ €'+(total+bft)+'\nუფასო გაუქმება '+freeCancel.toISOString().slice(0,10)+'-მდე.';
  if(hold){const id='H'+(holds.length+1);holds.push({id,room,ci,co,name});
   msg+='\nდაჯავშნა '+id+' სტუმრისთვის '+name+' გაეგზავნა მფლობელს დასადასტურებლად — ჯერ დადასტურებული არ არის.';}
  else msg+='\nდაჯავშნისთვის მფლობელის დადასტურებაა საჭირო.';

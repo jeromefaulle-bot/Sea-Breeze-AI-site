@@ -24,7 +24,7 @@ input,select{width:100%;padding:10px;border-radius:8px;border:0;margin:4px 0;fon
 </div>
 <div class="card">
 <b>Quote / hold request</b>
-<select id="room"><option>Double</option><option>Twin</option></select>
+<select id="room"><option>Double</option><option>Single</option></select>
 <input id="ci" type="date" value="2026-07-10">
 <input id="co" type="date" value="2026-07-12">
 <input id="guests" type="number" value="2" min="1">
@@ -35,10 +35,10 @@ input,select{width:100%;padding:10px;border-radius:8px;border:0;margin:4px 0;fon
 <div class="small">Never auto-confirmed. Owner approves every hold.</div>
 </div>
 <div id="log"></div>
-<div class="small">Demo profile: Double €55 low / €75 Jun–Sep · Twin €42 / €60 · check-in 14:00 · check-out 11:00 · free cancellation 3 days before. Not in profile = ask owner, never invent.</div>
+<div class="small">Demo profile: Double €55 low / €75 Jun–Sep · Single €42 / €60 · check-in 14:00 · check-out 11:00 · free cancellation 3 days before. Not in profile = ask owner, never invent.</div>
 </div>
 <script>
-const P={rooms:{Double:{low:55,high:75},Twin:{low:42,high:60}},bf:8,high:[6,7,8,9],cancel:3};
+const P={rooms:{Double:{low:55,high:75},Single:{low:42,high:60}},bf:8,high:[6,7,8,9],cancel:3};
 let holds=[];
 function log(t){const d=document.createElement('div');d.textContent=t;document.getElementById('log').prepend(d)}
 function lang(t){return /[\u10a0-\u10ff]/.test(t)?'ge':/[\u0400-\u04ff]/.test(t)?'ru':'en'}
