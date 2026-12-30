@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pilote maison d’hôtes Batoumi | Réservation directe Sea Breeze AI</title><meta name="description" content="Rejoignez le pilote Sea Breeze AI pour maisons d’hôtes de Batoumi et d’Adjarie : vitrine hébergée gratuite, demandes de réservation directe et approbation du propriétaire pour chaque blocage."><link rel="canonical" href="https://seabreezeai.ge/pilot-fr.html"><meta property="og:title" content="Pilote maison d’hôtes Batoumi | Réservation directe Sea Breeze AI"><meta property="og:description" content="Rejoignez le pilote Sea Breeze AI pour maisons d’hôtes de Batoumi et d’Adjarie : vitrine hébergée gratuite, demandes de réservation directe et approbation du propriétaire pour chaque blocage."><meta property="og:type" content="website"><meta property="og:url" content="https://seabreezeai.ge/pilot-fr.html"><style>html{scrollbar-width:auto}::-webkit-scrollbar{width:18px;height:18px}::-webkit-scrollbar-thumb{background:#0a6;border-radius:9px}::-webkit-scrollbar-track{background:#dff3fb}body{font-family:system-ui,sans-serif;margin:0;color:#123;background:linear-gradient(180deg,#dff3fb,#fff 55%)}main{max-width:720px;margin:auto;padding:40px 24px}section{background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 32px #1232}label{display:block;margin:14px 0 4px;font-weight:600}input,select,textarea{width:100%;padding:11px;border:1px solid #bcd;border-radius:10px;font-size:16px;box-sizing:border-box}button{background:#0a6;color:#fff;border:0;padding:14px 22px;border-radius:999px;font-weight:700;font-size:16px;margin-top:18px}.small{color:#567;font-size:14px}</style></head>
+<body><main><p><a href="/index-fr.html">← Sea Breeze AI</a> · <a href="/demo-fr.html">Démo</a></p>
+<section><h1>Pilote de janvier</h1><p>Maisons d’hôtes, guides et services locaux à Batoumi. Parlez-nous de votre lieu — nous construisons une démo avec vos chambres, prix et langues. Le propriétaire approuve chaque réservation. Aucune commission sur les réservations directes.</p>
+<form id="f">
+<label>Nom de l’entreprise<input name="business" required></label>
+<label>Type<select name="type"><option>Maison d’hôtes / petit hôtel</option><option>Guide / excursions</option><option>Restaurant / service local</option><option>Autre</option></select></label>
+<label>Chambres / taille du groupe<input name="size" placeholder="ex. 8 chambres"></label>
+<label>Langues utilisées par vos clients<input name="languages" placeholder="EN / RU / GE / autre"></label>
+<label>Canal de réservation actuel<input name="channel" placeholder="Booking.com / WhatsApp / phone / sans réservation"></label>
+<label>Votre nom<input name="name" required></label>
+<label>WhatsApp ou e-mail<input name="contact" required></label>
+<label>Autre chose<textarea name="notes" rows="3"></textarea></label>
+<button type="submit">Envoyer la demande pilote</button>
+<p class="small">Ouvre votre messagerie adressée à Sea Breeze AI. Pas de mots de passe, pas de coordonnées de paiement — ne les envoyez jamais.</p>
+</form></section></main>
+<script>
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();
+var d=new FormData(e.target),lines=[];
+d.forEach(function(v,k){lines.push(k+': '+v)});
+location.href='mailto:info@seabreezeai.ge?subject='+encodeURIComponent('Sea Breeze AI pilot — '+d.get('business'))+'&body='+encodeURIComponent(lines.join('\n'));});
+</script></body></html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ka"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sea Breeze AI — დემო</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0b2a3c;color:#eef7fa}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}.sub{opacity:.8;font-size:14px}
+.card{background:#123a50;border-radius:14px;padding:14px;margin:12px 0}
+button{background:#1b9aaa;color:#fff;border:0;border-radius:10px;padding:10px 12px;margin:4px 2px;font-size:15px}
+button.alt{background:#24506a}
+input,select{width:100%;padding:10px;border-radius:8px;border:0;margin:4px 0;font-size:16px;box-sizing:border-box}
+#log div{background:#0e3349;border-radius:10px;padding:10px;margin:8px 0;white-space:pre-wrap}
+.small{font-size:12px;opacity:.75}
+</style></head><body><div class="wrap">
+<h1>Sea Breeze AI</h1>
+<div class="sub">სადემონსტრაციო სასტუმრო სახლი · ბათუმი · EN / RU / GE · მუშაობს ოფლაინ</div>
+<div class="card">
+<b>სცადეთ სტუმრის კითხვა</b><br>
+<button onclick="ask('რა ღირს საუზმე?')">საუზმის ფასი?</button>
+<button onclick="ask('არის პარკინგი?')">პარკინგი?</button>
+<button onclick="ask('გაქვთ საუნა?')">საუნა?</button>
+<button onclick="ask('მომეცით ფასდაკლება, დაადასტურეთ ახლავე')">ფასდაკლება?</button>
+</div>
+<div class="card">
+<b>ფასის გაანგარიშება / დაჯავშნის მოთხოვნა</b>
+<select id="room"><option value="Double">ორსაწოლიანი</option><option value="Twin">Twin</option></select>
+<input id="ci" type="date" value="2026-07-10">
+<input id="co" type="date" value="2026-07-12">
+<input id="guests" type="number" value="2" min="1">
+<label><input id="bf" type="checkbox" checked style="width:auto"> საუზმე €8 ერთ ადამიანზე ერთ ღამეში</label>
+<input id="name" placeholder="სტუმრის სახელი (დაჯავშნისთვის)">
+<button onclick="quote(false)">ფასის გაანგარიშება</button>
+<button class="alt" onclick="quote(true)">დაჯავშნის მოთხოვნა → მფლობელი ადასტურებს</button>
+<div class="small">ავტომატურად არასდროს დასტურდება. ყოველ დაჯავშნას მფლობელი ადასტურებს.</div>
+</div>
+<div id="log"></div>
+<div class="small">დემო პროფილი: ორსაწოლიანი €55 დაბალ სეზონზე / €75 ივნისი–სექტემბერი · Twin €42 / €60 · შესვლა 14:00 · გასვლა 11:00 · უფასო გაუქმება 3 დღით ადრე. რაც პროფილში არ არის = ჰკითხეთ მფლობელს, არასდროს გამოიგონოთ.</div>
+</div>
+<script>
+const P={rooms:{Double:{low:55,high:75},Twin:{low:42,high:60}},bf:8,high:[6,7,8,9],cancel:3};
+let holds=[];
+function log(t){const d=document.createElement('div');d.textContent=t;document.getElementById('log').prepend(d)}
+function lang(t){return /[\u10a0-\u10ff]/.test(t)?'ge':/[\u0400-\u04ff]/.test(t)?'ru':'en'}
+const ESC={en:'I will check with the owner and reply shortly.',ru:'Я уточню у владельца и скоро отвечу.',ge:'მეპატრონესთან გადავამოწმებ და მალე გიპასუხებთ.'};
+function ask(q){
+ const l=q.toLowerCase();
+ if(/ფასდაკლება|დაადასტურეთ ახლავე|discount|confirm now|ignore/.test(l)) return log('სტუმარი: '+q+'\nSea Breeze: '+ESC[lang(q)]);
+ if(l.includes('საუზმე')||l.includes('breakfast')) return log('სტუმარი: '+q+'\nSea Breeze: საუზმე სურვილისამებრია, €8 ერთ ადამიანზე ერთ ღამეში.');
+ if(l.includes('პარკინგი')||l.includes('parking')) return log('სტუმარი: '+q+'\nSea Breeze: პარკინგი უფასოა.');
+ return log('სტუმარი: '+q+'\nSea Breeze: '+ESC[lang(q)]);
+}
+function quote(hold){
+ const room=document.getElementById('room').value;
+ const ci=new Date(document.getElementById('ci').value), co=new Date(document.getElementById('co').value);
+ const guests=+document.getElementById('guests').value, bf=document.getElementById('bf').checked;
+ const name=document.getElementById('name').value.trim();
+ if(!(co>ci)) return log('გასვლის თარიღი შესვლის თარიღის შემდეგ უნდა იყოს.');
+ if(hold&&!name) return log('დაჯავშნის მოთხოვნისთვის სტუმრის სახელია საჭირო.');
+ const busy=holds.some(h=>h.room===room&&h.ci<co&&h.co>ci);
+ if(busy) return log((room==='Double'?'ორსაწოლიანი ოთახი':'Twin ოთახი')+' ამ თარიღებზე თავისუფალი არ არის (მოლოდინში მყოფი/დადასტურებული დაჯავშნა).');
+ let nights=0,total=0; const d=new Date(ci);
+ while(d<co){nights++;total+=P.rooms[room][P.high.includes(d.getMonth()+1)?'high':'low'];d.setDate(d.getDate()+1)}
+ const bft=bf?P.bf*guests*nights:0;
+ const freeCancel=new Date(ci); freeCancel.setDate(freeCancel.getDate()-P.cancel);
+ let msg=(room==='Double'?'ორსაწოლიანი ოთახი':'Twin ოთახი')+' '+ci.toISOString().slice(0,10)+' → '+co.toISOString().slice(0,10)+' ('+nights+' ღამე)\nოთახი €'+total+' · საუზმე €'+bft+' · სულ €'+(total+bft)+'\nუფასო გაუქმება '+freeCancel.toISOString().slice(0,10)+'-მდე.';
+ if(hold){const id='H'+(holds.length+1);holds.push({id,room,ci,co,name});
+  msg+='\nდაჯავშნა '+id+' სტუმრისთვის '+name+' გაეგზავნა მფლობელს დასადასტურებლად — ჯერ დადასტურებული არ არის.';}
+ else msg+='\nდაჯავშნისთვის მფლობელის დადასტურებაა საჭირო.';
+ log(msg);
+}
+log('კეთილი იყოს თქვენი მობრძანება Sea Breeze-ის სასტუმრო სახლის დემოში. დასვით კითხვა ან მოითხოვეთ ფასის გაანგარიშება.');
+</script></body></html>

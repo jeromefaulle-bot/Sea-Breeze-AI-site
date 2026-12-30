@@ -1,0 +1,22 @@
+<!doctype html><html lang="ka"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ბათუმის სასტუმრო სახლების პილოტი | Sea Breeze AI-ის პირდაპირი ჯავშანი</title><meta name="description" content="შეუერთდით Sea Breeze AI-ის პილოტს ბათუმისა და აჭარის სასტუმრო სახლებისთვის: უფასო ვიტრინა ჩვენთან მასპინძლობით, პირდაპირი ჯავშნის მოთხოვნები და მფლობელის დადასტურება ყოველ დაჯავშნაზე."><link rel="canonical" href="https://seabreezeai.ge/pilot-ka.html"><meta property="og:title" content="ბათუმის სასტუმრო სახლების პილოტი | Sea Breeze AI-ის პირდაპირი ჯავშანი"><meta property="og:description" content="შეუერთდით Sea Breeze AI-ის პილოტს ბათუმისა და აჭარის სასტუმრო სახლებისთვის: უფასო ვიტრინა ჩვენთან მასპინძლობით, პირდაპირი ჯავშნის მოთხოვნები და მფლობელის დადასტურება ყოველ დაჯავშნაზე."><meta property="og:type" content="website"><meta property="og:url" content="https://seabreezeai.ge/pilot-ka.html"><style>body{font-family:system-ui,sans-serif;margin:0;color:#123;background:linear-gradient(180deg,#dff3fb,#fff 55%)}main{max-width:720px;margin:auto;padding:40px 24px}section{background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 32px #1232}label{display:block;margin:14px 0 4px;font-weight:600}input,select,textarea{width:100%;padding:11px;border:1px solid #bcd;border-radius:10px;font-size:16px;box-sizing:border-box}button{background:#0a6;color:#fff;border:0;padding:14px 22px;border-radius:999px;font-weight:700;font-size:16px;margin-top:18px}.small{color:#567;font-size:14px}</style></head>
+<body><main><p><a href="/ge.html">← Sea Breeze AI</a> · <a href="/demo-ka.html">ცოცხალი დემო</a></p>
+<section><h1>იანვრის პილოტი</h1><p>სასტუმრო სახლები, გიდები და ადგილობრივი სერვისები ბათუმში. მოგვიყევით თქვენი ადგილის შესახებ — ავაგებთ დემოს თქვენი ოთახებით, ფასებითა და ენებით. ყოველ ჯავშანს მფლობელი ადასტურებს. პირდაპირ ჯავშნებზე საკომისიო არ არის.</p>
+<form id="f">
+<label>ბიზნესის სახელი<input name="business" required></label>
+<label>ტიპი<select name="type"><option value="Guesthouse / small hotel">სასტუმრო სახლი / პატარა სასტუმრო</option><option value="Guide / excursions">გიდი / ექსკურსიები</option><option value="Restaurant / local service">რესტორანი / ადგილობრივი სერვისი</option><option value="Other">სხვა</option></select></label>
+<label>ოთახები / ჯგუფის ზომა<input name="size" placeholder="მაგ. 8 ოთახი"></label>
+<label>ენები, რომლებსაც თქვენი სტუმრები იყენებენ<input name="languages" placeholder="EN / RU / GE / სხვა"></label>
+<label>ჯავშნის ამჟამინდელი არხი<input name="channel" placeholder="Booking.com / WhatsApp / ტელეფონი / ადგილზე მოსვლა"></label>
+<label>თქვენი სახელი<input name="name" required></label>
+<label>WhatsApp ან ელფოსტა<input name="contact" required></label>
+<label>კიდევ რაიმე<textarea name="notes" rows="3"></textarea></label>
+<button type="submit">პილოტის მოთხოვნის გაგზავნა</button>
+<p class="small">გაიხსნება თქვენი ელფოსტის აპლიკაცია Sea Breeze AI-ის მისამართით. არანაირი პაროლი, არანაირი გადახდის დეტალი — არასდროს გამოგზავნოთ ისინი.</p>
+</form></section></main>
+<script>
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();
+var d=new FormData(e.target),lines=[];
+d.forEach(function(v,k){lines.push(k+': '+v)});
+location.href='mailto:info@seabreezeai.ge?subject='+encodeURIComponent('Sea Breeze AI pilot — '+d.get('business'))+'&body='+encodeURIComponent(lines.join('\n'));});
+</script></body></html>
