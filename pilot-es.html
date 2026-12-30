@@ -18,5 +18,7 @@
 document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();
 var d=new FormData(e.target),lines=[];
 d.forEach(function(v,k){lines.push(k+': '+v)});
-location.href='mailto:info@seabreezeai.ge?subject='+encodeURIComponent('Piloto Sea Breeze AI — '+d.get('business'))+'&body='+encodeURIComponent(lines.join('\n'));});
+var fd=new FormData();fd.append('fi-text-ad','PILOT REQUEST
+'+lines.join('
+'));fetch('https://forminit.com/f/4ry36lpvr3h',{method:'POST',body:fd}).then(r=>alert(r.ok?'Pilot request sent!':'Send failed, email info@seabreezeai.ge'));});
 </script></body></html>
